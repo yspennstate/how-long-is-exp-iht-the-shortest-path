@@ -1,0 +1,8 @@
+{"n": 3, "seed": 1, "ens": "GUE", "d": 10, "Lambda": 2.065, "lo": 18.75, "hi": 19.5, "count": 17.04, "ratio_lo": 1.101, "ratio_hi": 1.145}
+{"n": 3, "seed": 1, "ens": "independent", "d": 10, "Lambda": 1.585, "lo": 23.25, "hi": 24.0, "count": 22.19, "ratio_lo": 1.048, "ratio_hi": 1.081}
+{"n": 3, "seed": 2, "ens": "GUE", "d": 10, "Lambda": 2.107, "lo": 18.0, "hi": 18.75, "count": 16.7, "ratio_lo": 1.078, "ratio_hi": 1.123}
+{"n": 3, "seed": 2, "ens": "independent", "d": 10, "Lambda": 1.922, "lo": 17.62, "hi": 18.0, "count": 18.31, "ratio_lo": 0.963, "ratio_hi": 0.983}
+{"n": 3, "seed": 3, "ens": "GUE", "d": 10, "Lambda": 2.614, "lo": 16.12, "hi": 16.5, "count": 13.46, "ratio_lo": 1.198, "ratio_hi": 1.226}
+{"n": 3, "seed": 3, "ens": "independent", "d": 10, "Lambda": 1.31, "lo": 24.75, "hi": 25.5, "count": 26.85, "ratio_lo": 0.922, "ratio_hi": 0.95}
+{"n": 3, "seed": 4, "ens": "GUE", "d": 10, "Lambda": 2.226, "lo": 14.62, "hi": 15.0, "count": 15.81, "ratio_lo": 0.925, "ratio_hi": 0.949}
+{"n": 3, "seed": 4, "ens": "independent", "d": 10, "Lambda": 1.96, "lo": 18.75, "hi": 19.5, "count": 17.95, "ratio_lo": 1.045, "ratio_hi": 1.086}

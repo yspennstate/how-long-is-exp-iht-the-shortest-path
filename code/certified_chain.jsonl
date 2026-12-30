@@ -1,0 +1,6 @@
+{"model": "field only", "n": 8, "k": 2, "q": 0, "Tc": 0.773, "turned_negative": true, "sec": 38.1}
+{"model": "field only", "n": 8, "k": 2, "q": 4, "Tc": 0.773, "turned_negative": true, "sec": 38.0}
+{"model": "integrable TFI", "n": 8, "k": 2, "q": 0, "Tc": 0.609, "turned_negative": true, "sec": 50.1}
+{"model": "integrable TFI", "n": 8, "k": 2, "q": 4, "Tc": 0.719, "turned_negative": true, "sec": 42.5}
+{"model": "mixed field", "n": 8, "k": 2, "q": 0, "Tc": 0.562, "turned_negative": true, "sec": 50.2}
+{"model": "mixed field", "n": 8, "k": 2, "q": 4, "Tc": 0.657, "turned_negative": true, "sec": 50.9}

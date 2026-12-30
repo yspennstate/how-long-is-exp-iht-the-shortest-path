@@ -1,0 +1,20 @@
+{"model": "field only", "n": 8, "k": 1, "q": 0, "Tc": 1.572, "turned_negative": true, "sec": 13.4}
+{"model": "field only", "n": 8, "k": 1, "q": 1, "Tc": 1.572, "turned_negative": true, "sec": 16.9}
+{"model": "field only", "n": 8, "k": 1, "q": 2, "Tc": 1.572, "turned_negative": true, "sec": 13.3}
+{"model": "field only", "n": 8, "k": 1, "q": 3, "Tc": 1.572, "turned_negative": true, "sec": 14.0}
+{"model": "field only", "n": 8, "k": 1, "q": 4, "Tc": 1.572, "turned_negative": true, "sec": 12.3}
+{"model": "integrable TFI", "n": 8, "k": 1, "q": 0, "Tc": 1.261, "turned_negative": true, "sec": 16.1}
+{"model": "integrable TFI", "n": 8, "k": 1, "q": 1, "Tc": 1.261, "turned_negative": true, "sec": 15.8}
+{"model": "integrable TFI", "n": 8, "k": 1, "q": 2, "Tc": 1.261, "turned_negative": true, "sec": 12.7}
+{"model": "integrable TFI", "n": 8, "k": 1, "q": 3, "Tc": 1.261, "turned_negative": true, "sec": 17.1}
+{"model": "integrable TFI", "n": 8, "k": 1, "q": 4, "Tc": 1.261, "turned_negative": true, "sec": 14.2}
+{"model": "mixed field", "n": 8, "k": 1, "q": 0, "Tc": 1.199, "turned_negative": true, "sec": 20.5}
+{"model": "mixed field", "n": 8, "k": 1, "q": 1, "Tc": 1.215, "turned_negative": true, "sec": 22.8}
+{"model": "mixed field", "n": 8, "k": 1, "q": 2, "Tc": 1.246, "turned_negative": true, "sec": 23.2}
+{"model": "mixed field", "n": 8, "k": 1, "q": 3, "Tc": 1.277, "turned_negative": true, "sec": 20.7}
+{"model": "mixed field", "n": 8, "k": 1, "q": 4, "Tc": 1.292, "turned_negative": true, "sec": 18.8}
+{"model": "weak long. field", "n": 8, "k": 1, "q": 0, "Tc": 0.951, "turned_negative": true, "sec": 17.7}
+{"model": "weak long. field", "n": 8, "k": 1, "q": 1, "Tc": 0.951, "turned_negative": true, "sec": 16.8}
+{"model": "weak long. field", "n": 8, "k": 1, "q": 2, "Tc": 0.966, "turned_negative": true, "sec": 23.0}
+{"model": "weak long. field", "n": 8, "k": 1, "q": 3, "Tc": 0.966, "turned_negative": true, "sec": 24.9}
+{"model": "weak long. field", "n": 8, "k": 1, "q": 4, "Tc": 0.966, "turned_negative": true, "sec": 22.2}

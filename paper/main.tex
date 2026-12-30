@@ -1,0 +1,1697 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,graphicx,xcolor,booktabs,longtable,placeins}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={How long is exp(-iHt) the shortest path?},pdfauthor={Yitzchak Shmalo}}
+\usepackage[capitalise]{cleveref}
+\graphicspath{{figs/}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\su}{\mathfrak{su}(N)}
+\newcommand{\ad}{D}
+\newcommand{\Ts}{T_\ast}
+\pagestyle{plain}
+\setlength{\emergencystretch}{1.5em}
+
+\title{\LARGE\bfseries How long is $e^{-iHt}$ the shortest path?}
+\author{Yitzchak Shmalo}
+\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer
+Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in
+research partnership with Axia (BRAG Research Partnership).}
+\date{December 26, 2026}
+
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle#1|}
+\begin{document}
+
+\begin{abstract}
+In Nielsen's complexity geometry, where directions that are not easy carry a penalty $1+\mu$, how long does
+the curve $e^{-iHt}$ stay a locally shortest path? We prove that for a Gaussian unitary ensemble Hamiltonian
+on $n$ qubits the first conjugate time is, with high probability and up to powers of $n$, the smaller of
+$1+\mu$ and $4^n$, at every penalty $\mu$. For penalties up to $2^n$ divided by a power of $n$ it is
+$(\pi/2+o(1))(1+\mu)$. For penalties above $2^n$ times a power of $n$ the same bounds, up to powers of $n$,
+hold when the eigenvalues are independent, so there the level statistics play no part. The proofs rest on a closed Fourier form of the second variation of energy, which also
+gives bounds for a general Hamiltonian in terms of the width of its spectrum and the correlation functions of
+easy operators. These are statements about local minimality. For penalties between a power of $n$ and $16^n$ divided by a
+power of $n$ the curve stops being globally shortest much earlier, no later than a time of order
+$\sqrt{1+\mu}$.
+\end{abstract}
+\maketitle
+\enlargethispage{2pt}
+
+\section{Introduction}\label{sec:intro}
+
+The quantum state of a black hole stops changing, as far as any simple measurement can see, after a
+short time, while the geometry behind its horizon keeps growing for a very long one. Susskind
+proposed that the quantity on the quantum side which keeps growing is computational complexity: the
+smallest number of elementary operations that produces the state or the evolution operator
+\cite{Susskind16}. Brown and Susskind conjectured that for a generic chaotic system of $n$ qubits it
+grows linearly in time until it reaches a value exponential in $n$ \cite{BrownSusskind18}.
+
+For random circuits this is now understood in several senses: exact circuit complexity grows
+linearly \cite{Haferkamp22}, and robust complexity does too, by the design bounds of
+\cite{ChenHaah24}. For a single time-independent Hamiltonian much less is known. It was proved
+recently that for generic local Hamiltonians the robust complexity of $e^{-iHt}|\psi\rangle$ is
+exponentially large at typical late times, without a rate of growth \cite{LPC26}. Unconditional lower
+bounds on the complexity at a given time would settle open questions about complexity classes, see
+\cite{AaronsonSusskind}.
+
+Nielsen's geometric complexity \cite{Nielsen06} replaces circuits by paths in the group $SU(2^n)$ of
+unitary matrices of determinant one, and gate counts by length in a right-invariant metric that
+penalises the directions which are not easy. The curve $t\mapsto e^{-iHt}$ is a geodesic of that
+metric, and its length is linear in $t$. So geometric complexity grows linearly for as long as this
+geodesic is a shortest path. A necessary condition is that it has no conjugate point, and past a
+conjugate point there are strictly shorter paths nearby \cite{doCarmo}. The sphere is the picture to keep in mind
+(\Cref{fig:f01_sphere}). Balasubramanian, DeCross, Kar
+and Parrikar showed that with no penalty the first conjugate point is at $2\pi/(E_{\max}-E_{\min})$,
+and argued that with an exponential penalty a chaotic Hamiltonian satisfying an eigenstate complexity
+hypothesis has none before exponential times \cite{BDKP19}. With Li they located conjugate points
+carried by eigen-operators of $[H,\cdot\,]$ and by two-point functions of easy operators
+\cite{BDKLP21}. Those works produce conjugate points, or argue for their absence by large-$n$
+estimates. Conjugate times with several penalty factors are studied in \cite{RiosTrancanelli}.
+
+This paper is about ruling them out by proof. We prove that for a variation of the path written as a
+perturbation $K(s)$ of the Hamiltonian that returns to the same endpoint, the second variation of the
+energy equals
+\[
+  I(K)=\int_{\R}\Big\langle \hat K(\xi),\big(G-1+\xi(\xi+\ad)^{-1}\big)\hat K(\xi)\Big\rangle
+  \frac{d\xi}{2\pi},\qquad \ad=[H,\cdot\,],
+\]
+where $G$ is the penalty operator (\Cref{lem:fourier}). The consequences are collected in the
+following statement. The notation is that of \Cref{sec:setting}: $\Ts(\mu)$ is the first conjugate
+time and $\Lambda$ the width of the spectrum.
+
+\begin{theorem}\label{thm:main}
+Let $H\neq0$ be an easy Hamiltonian.
+\begin{enumerate}
+\item[(a)] For every $\mu\ge0$ one has $2\pi/\Lambda\le\Ts(\mu)\le2\pi(1+\mu)/\Lambda$, and $\Ts$ is
+nondecreasing in $\mu$.
+\item[(b)] Suppose the correlation functions $\ip{a}{e^{i[H,\cdot\,]\tau}b}$ of easy operators are
+within $\beta(T)/4$, in the integrated sense of \Cref{thm:criterion}, of a family with unimodal
+spectral measure. Then $\Ts(\mu)>T$ for every $\mu\ge(\Lambda T)^2/\beta(T)+\Lambda T$. Suppose in
+addition that the measure is supported in $[-\Lambda,\Lambda]$, that, after the easy operators which
+commute with $H$ are set aside, the correlation functions of the family are integrable in $\tau$, and
+that they are approximated to within $\frac12(1+\Lambda T)^{-2}$. Then $\mu$ of order $T$ suffices.
+\item[(c)] For a Gaussian unitary ensemble (GUE) Hamiltonian on $n$ qubits, with $H$ and all Pauli
+strings of weight at most \phantomsection\label{a:w}$w$ easy, with probability tending to one
+\[
+ n^{-C_0}\min(1+\mu,4^n)\ \le\ \Ts(\mu)\ \le\ n^{C_0}\min(1+\mu,4^n)\qquad\text{for every }\mu>0,
+\]
+where $C_0$ depends only on $w$, and moreover
+\[
+ \sup_{0\le\mu\le2^n/n^{w+1}}\Big|\frac{\Ts(\mu)}{1+\mu}-\frac\pi2\Big|\to0\qquad\text{in probability as }n\to\infty.
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Part (a) is \Cref{thm:bandwidth,thm:eigen}, part (b) is \Cref{thm:criterion,thm:sharp}, and part (c)
+is \Cref{thm:square,thm:exact}.
+\end{proof}
+
+Part (c) is drawn in \Cref{fig:f06_phase}. Its largest time is the time scale in the conjecture, although
+(c) speaks of local minimality only. A unitary on $n$ qubits
+has complexity of order at most $4^n$ \cite{VMS04}, so the distance from the identity cannot keep growing
+linearly for longer than that. Once the penalty reaches the order of $4^n$, no conjugate point stops the
+straight path earlier, up to powers of $n$. Below that penalty the first conjugate point arrives at a time of
+the order of the penalty. Level repulsion is not what makes this work: above $2^n$ times a power of $n$ the bounds hold as
+well for independent eigenvalues with random eigenvectors (\Cref{thm:poisson}).
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.72\textwidth]{f06_phase}
+\caption{The first conjugate time for a GUE Hamiltonian against the penalty, both on a logarithmic scale
+(\Cref{thm:main}(c)). Along the solid segment the constant is known; along the dashed one only the order, up
+to powers of $n$.}
+\label{fig:f06_phase}
+\end{figure}
+
+Part (b) says that the question can be decided from linear-response data: a sharp spectral line at a
+nonzero frequency works against minimality, while a spectral measure with a single hump at zero is
+harmless. A conserved charge which is itself easy shortens the path after a time which does not grow
+with the system (\Cref{prop:charge}).
+
+Two limitations should be said at once. Absence of conjugate points gives local minimality, not
+global, and the two differ greatly when the penalty is large. Every unitary is within distance
+$2\pi\sqrt{1+\mu}$ of the identity, so the curve $e^{-iHs}$, $0\le s\le t$, is not a shortest path once
+$t\norm H$ exceeds this (\Cref{prop:global}). For penalties between a power of $n$ and $16^n$ divided by a
+power of $n$ this is long before the first conjugate time. And the random Hamiltonians of
+\Cref{thm:haar} are not spatially local; for nearest-neighbour chains our criterion reaches only
+times of order one in the sizes we computed (\Cref{sec:numerics}).
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.62\textwidth]{f01_sphere}
+\caption{On a sphere an arc of a great circle is the shortest path until it reaches the
+antipode, the first conjugate point; beyond it, nearby paths are shorter. The question of the paper
+is where this happens for the curve $e^{-iHt}$.}
+\label{fig:f01_sphere}
+\end{figure}
+
+\section{Setting}\label{sec:setting}
+
+Let \phantomsection\label{a:dim}$N=2^n$ and let $\su$ denote the traceless Hermitian $N\times N$ matrices with the inner product
+$\ip AB=N^{-1}\operatorname{tr}(A^\dagger B)$, which we extend to all traceless complex matrices. Fix
+a real subspace \phantomsection\label{a:easy}$L\subset\su$ of \emph{easy} directions, for instance the span of the Pauli strings of
+weight at most two, let $P$ be the orthogonal projection onto it, $Q=1-P$, and for $\mu\ge0$ set
+\phantomsection\label{a:pen}$G=P+(1+\mu)Q$. The right-invariant metric on \phantomsection\label{a:sun}$SU(N)$ with
+$\norm{\dot U U^\dagger}^2=\ip{V}{GV}$, $V=i\dot UU^\dagger$, is Nielsen's penalty metric. Fix
+\phantomsection\label{a:path}$H\in L$, $H\neq0$. Then $\gamma(t)=e^{-iHt}$ is a geodesic for every $\mu$.
+
+Write \phantomsection\label{a:ad}$\ad=[H,\cdot\,]$. It is a Hermitian operator on the traceless matrices, with eigenvalues
+\phantomsection\label{a:eig}$E_m-E_n$ and eigenvectors $|m\rangle\langle n|$, $m\ne n$ (and the traceless diagonal matrices for
+the eigenvalue $0$), and $e^{i\ad s}A=e^{iHs}Ae^{-iHs}$. Let $\Lambda=E_{\max}-E_{\min}$.
+
+A variation of $\gamma|_{[0,T]}$ with fixed endpoints is \phantomsection\label{a:var}$U_\varepsilon(s)=e^{-iHs}e^{-i\varepsilon
+\Phi(s)}$ with $\Phi(0)=\Phi(T)=0$. To first order it changes the Hamiltonian by $\varepsilon K(s)$,
+where
+\begin{equation}\label{eq:K}
+\Phi'(s)=e^{i\ad s}K(s),\qquad \text{so the endpoint is unchanged when}\qquad
+\int_0^Te^{i\ad s}K(s)\,ds=0 .
+\end{equation}
+\Cref{fig:f02_variation} shows such a variation.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.80\textwidth]{f02_variation}
+\caption{A variation of the path: the Hamiltonian $H$ is perturbed by a weak,
+time-dependent drive $K(s)$ whose total effect in the rotating frame cancels, so that the final
+unitary is the same.}
+\label{fig:f02_variation}
+\end{figure}
+
+\begin{lemma}\label{lem:second}
+The first variation of the energy $\frac12\int_0^T\ip V{GV}ds$ vanishes, and the second is
+\begin{equation}\label{eq:I}
+I_\mu(K)=\int_0^T\ip{K}{GK}\,ds+i\int_0^T\ip{\ad\Phi}{\Phi'}\,ds .
+\end{equation}
+\end{lemma}
+\begin{proof}
+With $X=\varepsilon\Phi$ one has $i\,\partial_s(e^{-iX})e^{iX}=X'-\tfrac i2[X,X']+O(\varepsilon^3)$,
+hence $V_\varepsilon=H+e^{-i\ad s}\big(\varepsilon\Phi'-\tfrac{i}{2}\varepsilon^2[\Phi,\Phi']\big)
++O(\varepsilon^3)$. Since $H\in L$ we have $GH=H$, and $e^{i\ad s}H=H$. The first order term of the
+energy is $\int\ip{H}{\Phi'}=\ip H{\Phi(T)-\Phi(0)}=0$. The second order terms are
+$\tfrac12\int\ip{K}{GK}$ and $-\tfrac i2\int\ip H{[\Phi,\Phi']}$, and
+$\ip{H}{[\Phi,\Phi']}=N^{-1}\operatorname{tr}([H,\Phi]\Phi')=-\ip{\ad\Phi}{\Phi'}$.
+\end{proof}
+
+The right side of \eqref{eq:I} is a Hermitian form on complex perturbations, and it is positive
+definite on real ones exactly when it is positive definite on complex ones. We use both.
+
+\begin{definition}\label{def:ts}
+The \emph{first conjugate time} $\Ts(\mu)$ of $\gamma$ is, as usual, \cite{doCarmo} the supremum of the
+$T$ for which $I_\mu$ is positive definite on the perturbations satisfying \eqref{eq:K}, that is,
+$I_\mu(K)>0$ for every such $K\neq0$. These $T$ form an interval, because a perturbation supported in
+$[0,T']$ with $T'<T$, extended by zero, still satisfies \eqref{eq:K} on $[0,T]$.
+\end{definition}
+
+\section{The second variation and two universal bounds}\label{sec:second}
+
+The index form \eqref{eq:I} is nonlocal in time. In frequency space it becomes a multiplication
+operator, and two bounds valid for every Hamiltonian follow at once.
+
+\begin{lemma}\label{lem:fourier}
+Let $K\in L^2([0,T])$ satisfy \eqref{eq:K}, extended by zero to $\R$, and \phantomsection\label{a:fourier}$\hat K(\xi)=\int
+K(s)e^{-i\xi s}ds$. Then
+\begin{equation}\label{eq:fourier}
+I_\mu(K)=\int_{\R}\big\langle\hat K(\xi),\big(G-1+\xi(\xi+\ad)^{-1}\big)\hat K(\xi)\big\rangle
+\frac{d\xi}{2\pi},
+\end{equation}
+where the singularity of the resolvent is removed by the zeros of $\hat K$: the component of $\hat K$
+on which $\ad=\omega$ vanishes at $\xi=-\omega$, and the integral converges absolutely.
+\end{lemma}
+
+The sign of the integrand is shown in \Cref{fig:f03_symbol}.
+\begin{proof}
+Decompose along the eigenspaces of $\ad$, with \phantomsection\label{a:omega}$\ad=\omega$ on the component labelled $\omega$. The
+function $\Phi_\omega$ is supported in $[0,T]$ and $\Phi_\omega'=e^{i\omega s}K_\omega$, so
+$\hat\Phi'_\omega(\eta)=\hat K_\omega(\eta-\omega)$ and it vanishes at $\eta=0$. By Plancherel,
+\[
+ i\int\ip{\ad\Phi}{\Phi'}=i\sum_\omega\omega\int\ip{\hat\Phi_\omega}{\hat\Phi'_\omega}
+ \frac{d\eta}{2\pi}=-\sum_\omega\omega\int\frac{\norm{\hat K_\omega(\eta-\omega)}^2}{\eta}
+ \frac{d\eta}{2\pi}
+ =-\sum_\omega\int\frac{\omega\,\norm{\hat K_\omega(\xi)}^2}{\xi+\omega}\frac{d\xi}{2\pi}.
+\]
+Add $\int\ip K{GK}$, written by Plancherel, and use $1-\omega/(\xi+\omega)=\xi/(\xi+\omega)$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.72\textwidth]{f03_symbol}
+\caption{The symbol $\xi/(\xi+\omega)$ of \eqref{eq:fourier} for one eigen-operator of
+frequency $\omega$ with unit cost. It is negative exactly for $-\omega<\xi<0$: a perturbation whose
+frequency sits in this window lowers the energy, provided it has enough time $T$ to be resolved.}
+\label{fig:f03_symbol}
+\end{figure}
+
+\subsection{Bounds that hold for every Hamiltonian}
+
+\begin{theorem}\label{thm:bandwidth}
+For every $H\in L$ and every $\mu\ge0$, $\Ts(\mu)\ge 2\pi/\Lambda$, with equality at $\mu=0$.
+Moreover $\Ts(\mu)$ is nondecreasing in $\mu$.
+\end{theorem}
+\begin{proof}
+Since $G\ge1$, $I_\mu(K)\ge I_0(K)=\int\norm{\Phi'}^2+i\int\ip{\ad\Phi}{\Phi'}$. In the component of
+frequency $\omega$ one may replace $\Phi_\omega$ in the second integral by $\Phi_\omega-m_\omega$,
+where $m_\omega$ is its mean, because $\int\Phi_\omega'=0$. Wirtinger's inequality \cite{HLP} then
+bounds that integral in absolute value by $\frac{T}{2\pi}\int\norm{\Phi'_\omega}^2$, to be multiplied
+by $|\omega|\le\Lambda$. So $I_0>0$ for $T<2\pi/\Lambda$ and $\Phi\ne0$. The monotonicity is clear
+from $I_\mu(K)=I_0(K)+\mu\int\norm{QK}^2$. The equality at $\mu=0$ follows from \Cref{thm:eigen}.
+\end{proof}
+
+\begin{theorem}\label{thm:eigen}
+Let $a$ be an eigen-operator of $\ad$ with eigenvalue $\omega>0$ and $\ip aa=1$. Then
+$\Ts(\mu)\le 2\pi\ip{a}{Ga}/\omega$. Consequently
+\[
+\frac{2\pi}{\Lambda}\ \le\ \Ts(\mu)\ \le\ \frac{2\pi(1+\mu)}{\Lambda}.
+\]
+\end{theorem}
+\begin{proof}
+Take the complex perturbation $\Phi(s)=(e^{i\lambda s}-1)a$ with $\lambda=2\pi/T$. Then
+$K=e^{-i\omega s}\Phi'$, $\int\ip{K}{GK}=\lambda^2T\ip a{Ga}$ and $i\int\ip{\ad\Phi}{\Phi'}=
+-\omega\lambda T$, so $I_\mu=\lambda T(\lambda\ip a{Ga}-\omega)$, which is negative once
+$T>2\pi\ip a{Ga}/\omega$. For the second claim take $a=\sqrt N\,|m\rangle\langle n|$ with
+$E_m-E_n=\Lambda$ and use $G\le1+\mu$.
+\end{proof}
+
+For eigen-operators lying entirely in $L$ or entirely in its complement these conjugate points are
+those of \cite{BDKLP21}. The inequality covers a general eigen-operator, whose cost is weighted by how
+much of it is easy. The test variation in the proof is a circle (\Cref{fig:f05_isoperimetry}).
+
+\begin{corollary}\label{cor:linear}
+If $\Ts(\mu)\ge T$ then $\mu\ge T\Lambda/2\pi-1$. In particular, when $\Lambda$ is of order one or
+larger, the geodesic can stay locally minimal up to times exponential in $n$ only if the penalty is
+exponential in $n$.
+\end{corollary}
+\begin{proof}
+This is the upper bound of \Cref{thm:eigen} rearranged.
+\end{proof}
+
+\begin{example}\label{ex:free}
+Let $H=\sum_j Z_j$ and let $L$ be spanned by the strings of weight at most $k\le n$. The product of
+$k$ raising operators on different qubits is an eigen-operator in $L_{\mathbb C}$ with $\omega=2k$, so
+$\Ts(\mu)\le\pi/k$ for every $\mu$, and no penalty, however large, keeps $e^{-iHt}$ minimal beyond
+this time (\Cref{fig:f04_free}).
+\end{example}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.78\textwidth]{f04_free}
+\caption{The smallest singular value of the matrix $M(T)$ of \Cref{sec:numerics}, scaled, for
+$H=Z_1+Z_2+Z_3$. Its zeros are conjugate points. With easy operators of weight one the first zero is
+at $\pi$, with weight two at $\pi/2$, as in \Cref{ex:free}.}
+\label{fig:f04_free}
+\end{figure}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.78\textwidth]{f05_isoperimetry}
+\caption{The test variation in the proof of \Cref{thm:eigen} is a circle in the
+complex plane: it costs its squared speed times the penalty and gains $\omega$ times twice its area.
+The right panel takes $\omega=2$ and $\ip a{Ga}=1$, as for $\mu=0$.}
+\label{fig:f05_isoperimetry}
+\end{figure}
+
+\subsection{Conserved charges}
+
+A conserved quantity which is itself easy cuts the geodesic short in a more elementary way.
+
+\begin{proposition}\label{prop:charge}
+Let $S\in L$ have integer eigenvalues, with $[H,S]=0$ and $\ip HS\neq0$, and put
+$c=\ip HS/\ip SS$. Then for every $\mu\ge0$ the curve $e^{-iHs}$, $0\le s\le t$, is not a shortest
+path once $t>\pi/|c|$. For every $t\ge0$ the distance from the identity to $e^{-iHt}$ is at most
+$t\norm{H-cS}+\pi\norm S$.
+\end{proposition}
+\begin{proof}
+Since $S$ commutes with $H$ and $e^{2\pi iS}=1$, for every integer $m$ one has
+$e^{-iHt}=e^{-i(H-2\pi mS/t)t}$, and $H-2\pi mS/t$ is easy, so the new curve has length
+$\norm{Ht-2\pi mS}$. Because $H-cS$ is orthogonal to $S$,
+\[
+\norm{Ht-2\pi mS}^2=t^2\norm{H-cS}^2+(ct-2\pi m)^2\norm S^2 .
+\]
+For $m=\pm1$ with the sign of $c$ this is smaller than $t^2\norm H^2$ as soon as $|c|t>\pi$. For $m$
+the integer nearest to $ct/2\pi$ the last term is at most $\pi^2\norm S^2$.
+\end{proof}
+
+With several commuting charges in $L$ one rounds each coefficient separately, so the rate at which the
+distance can grow is at most the distance from $H$ to their real span. This is the simplest case of
+the mechanism studied in \cite{CDEHP22,CDEH24}, where the logarithms of $e^{-iHt}$ are searched as a
+lattice and integrable chains are found to have much shorter ones.
+
+\begin{example}\label{ex:field}
+Let $H=H_0+h\sum_jZ_j$ with $h>0$, where $H_0$ is the Heisenberg chain with nearest and next-nearest
+neighbour couplings, which is invariant under spin rotations and is not integrable for generic
+couplings, and let $L$ be spanned by the strings of weight at most two. For even $n$ the charge
+$S=\frac12\sum_jZ_j$ has integer eigenvalues and $c=2h$, so by \Cref{prop:charge} the geodesic is not a
+shortest path after $t=\pi/2h$. It is not even locally shortest: a conjugate point appears by the same time, for every $n\ge2$:
+the operator $(\sum_j\sigma^+_j)^2$ is easy, commutes with $H_0$ and has $\omega=4h$, so
+\Cref{thm:eigen} gives $\Ts(\mu)\le\pi/2h$. Neither bound depends on $n$ or on the penalty. For three
+qubits with couplings $1$ (nearest) and $1/2$ (next-nearest) and $h=2$ the computed first conjugate time is $\pi/4$ at $\mu=4,16,64$, which is the value of
+the bound.
+\end{example}
+
+\subsection{Global minimality}\label{sec:global}
+
+Conjugate points decide local minimality. A shorter geodesic which no conjugate point announces is
+called a geodesic loop in \cite{BDKLP21}, where such loops are found for free and integrable models.
+For the distance itself two elementary bounds hold. Let
+\phantomsection\label{a:dmu}$d_\mu$ be the distance of the metric with penalty $\mu$.
+
+\begin{proposition}\label{prop:global}
+Let $H\in L$. For every $\mu\ge0$,
+\begin{enumerate}
+\item[(i)] $d_\mu(1,e^{-iHt})=t\norm H$ when $0\le t\Lambda\le2\pi$;
+\item[(ii)] $d_\mu(1,U)\le2\pi\sqrt{1+\mu}$ for every $U\in SU(N)$.
+\end{enumerate}
+In particular $e^{-iHs}$, $0\le s\le t$, is not a shortest path when $t\norm H>2\pi\sqrt{1+\mu}$.
+\end{proposition}
+\begin{proof}
+(i) Since $G\ge1$ we have $d_\mu\ge d_0$, the distance of the bi-invariant metric $\ip VV$. The geodesics
+of that metric through $1$ are the curves $e^{-iAs}$ with $A$ traceless, so by the Hopf--Rinow theorem the
+distance from $1$ to $U$ is the minimum of $\norm A$ over traceless Hermitian $A$ with $e^{-iA}=U$. For
+$U=e^{-iHt}$ the eigenvalues of such an $A$ are $tE_m+2\pi k_m$ with integers $k_m$ whose sum is zero, and
+\[
+ \sum_m(tE_m+2\pi k_m)^2\ge\sum_mt^2E_m^2+4\pi\Big(\pi-\frac{t\Lambda}2\Big)\sum_m|k_m|,
+\]
+because $\sum_mk_mE_m\ge-\frac\Lambda2\sum_m|k_m|$ when $\sum_mk_m=0$, and $k_m^2\ge|k_m|$. So for
+$t\Lambda\le2\pi$ the choice $A=tH$ is optimal. Hence $d_\mu\ge t\norm H$, and the curve has length
+$t\norm H$ because $H$ is easy.
+
+(ii) Write $U=e^{-iA}$ with $A$ Hermitian and eigenvalues in $(-\pi,\pi]$. Their sum is $2\pi k$ for an
+integer $k$, because $\det U=1$. If $k>0$, at least $k$ eigenvalues are positive, and we subtract $2\pi$
+from $k$ of them; if $k<0$, we add $2\pi$ to $|k|$ negative ones. The new $A$ is traceless, still
+satisfies $e^{-iA}=U$, and has eigenvalues in $[-2\pi,2\pi]$. The path $e^{-iAs}$, $0\le s\le1$, has
+length $\ip A{GA}^{1/2}\le\sqrt{1+\mu}\,\norm A\le2\pi\sqrt{1+\mu}$.
+\end{proof}
+
+For a GUE Hamiltonian $\norm H\to1$ and $\Lambda\to4$. So with high probability the straight path
+is globally shortest up to time $(\pi/2+o(1))$ at every penalty, and is not shortest after time
+$(2\pi+o(1))\sqrt{1+\mu}$. At $\mu=0$ the first of these agrees with $\Ts(0)\to\pi/2$. For $\mu$ between a large power
+of $n$ and $16^n$ divided by a large power of $n$, the first conjugate time, of order $\min(\mu,4^n)$ up to
+powers of $n$ (\Cref{thm:square}), comes much later than $\sqrt\mu$: in between, the straight path is a local minimum of the length and not the global one.
+
+\section{A criterion in terms of correlation functions}\label{sec:criterion}
+
+For $K_1,K_2$ with values in the complexification \phantomsection\label{a:LC}$L_{\mathbb C}$ of $L$ define
+\[
+ q_T(K_1,K_2)=\int_0^T\ip{K_1}{K_2}\,ds+\mathcal A(K_1,K_2),\quad
+ \mathcal A(K_1,K_2)=\frac12\iint_{[0,T]^2}\ip{K_1(r)}{k(r-s)K_2(s)}\,dr\,ds,
+\]
+with \phantomsection\label{a:kernel}$k(\tau)=-i\operatorname{sgn}(\tau)\,\ad e^{-i\ad\tau}$, and write $q_T(K)=q_T(K,K)$. Let
+\phantomsection\label{a:corr}$C(\tau)=Pe^{i\ad\tau}P$ on $L_{\mathbb C}$: its matrix elements $\ip{a}{e^{i\ad\tau}b}$ are the
+infinite-temperature correlation functions of easy observables. Since
+$Pk(\tau)P=\operatorname{sgn}(\tau)\frac{d}{d\tau}C(-\tau)$, the form $q_T$ involves only these
+correlation functions for $|\tau|\le T$.
+
+\begin{proposition}\label{prop:certificate}
+Suppose there is $\lambda>0$ with $q_T(K)\ge\lambda\int_0^T\norm K^2$ for all
+$K\in L^2([0,T];L_{\mathbb C})$. Then $\Ts(\mu)>T$ for every $\mu\ge(\Lambda T)^2/4\lambda+\Lambda T$.
+\end{proposition}
+\begin{proof}
+Because $\Phi(0)=\Phi(T)=0$, one may write $\Phi(s)=\tfrac12\int_0^T\operatorname{sgn}(s-r)e^{i\ad
+r}K(r)\,dr$, and \eqref{eq:I} becomes $I_\mu(K)=\int_0^T\ip K{GK}+\mathcal A(K,K)$. Split
+$K=K_L+K_Q$ with $K_L=PK$, and let $a=\norm{K_L}_{L^2}$, $b=\norm{K_Q}_{L^2}$. The terms containing
+$K_L$ alone make up $q_T(K_L)\ge\lambda a^2$. The others are bounded using $\norm{k(\tau)}\le\Lambda$:
+\[
+ I_\mu(K)\ge\lambda a^2-\Lambda T\,ab+\Big(1+\mu-\frac{\Lambda T}{2}\Big)b^2,
+\]
+which is positive for $K\ne0$ under the stated condition on $\mu$. The condition leaves room to
+spare. After rescaling $s$ to $[0,1]$ the form $q_{T'}$ depends continuously on $T'$, so the same
+argument applies at times $T'$ slightly larger than $T$, and therefore $\Ts(\mu)>T$.
+\end{proof}
+
+The same two forms give the limit of the first conjugate time at large penalty, in terms of correlation
+functions alone.
+
+\begin{proposition}\label{prop:limit}
+Let $\mathcal K_T$ be the space of $K\in L^2([0,T];L_{\mathbb C})$ with $\int_0^TC(r-s)K(r)\,dr=0$ for all
+$s$. Then
+\[
+ \lim_{\mu\to\infty}\Ts(\mu)=\sup\big\{T:\ q_T(K)>0\ \text{ for all }K\in\mathcal K_T\setminus\{0\}\big\}.
+\]
+\end{proposition}
+\begin{proof}
+The integral equals $\sum_\omega e^{-i\omega s}P\Pi_\omega\int_0^Te^{i\omega r}K(r)\,dr$, where
+$\Pi_\omega$ are the spectral projections of $\ad$. So it vanishes for all $s$ exactly when $K$ satisfies
+\eqref{eq:K}: these are the admissible perturbations with values in $L_{\mathbb C}$, and on them
+$I_\mu=q_T$ for every $\mu$. Hence $\Ts(\mu)$ never exceeds the supremum. Conversely take $T$ below it and
+suppose that $I_{\mu_j}(K_j)\le0$ with $\mu_j\to\infty$, $K_j$ admissible and $\int_0^T\norm{K_j}^2=1$.
+Now $I_\mu(K)=1+\mathcal A(K,K)+\mu\int_0^T\norm{QK}^2$ for such $K$, and $\mathcal A$ is bounded, so
+$QK_j\to0$. A weak limit $K$ of $K_j$ takes values in $L_{\mathbb C}$ and satisfies \eqref{eq:K}. Since
+$\mathcal A$ is compact, $1+\mathcal A(K,K)\le0$. Then $K\neq0$, and $q_T(K)\le1+\mathcal A(K,K)\le0$,
+which contradicts the choice of $T$.
+\end{proof}
+
+For the two three-qubit GUE samples of \Cref{sec:numerics} a discretisation of this problem gives $18.77$
+and $18.00$, the values that $\Ts(\mu)$ approaches as $\mu$ grows.
+
+A \emph{correlation family} is a function \phantomsection\label{a:family}$C_\infty(\tau)=\int e^{i\omega\tau}d\nu(\omega)$ with $\nu$
+a symmetric positive operator-valued measure on $L_{\mathbb C}$ of total mass $1$. We call $\nu$
+\phantomsection\label{a:unim}\emph{unimodal} if
+\[
+ \nu=\lambda_0\,\delta_0+\int_{(0,\infty)}u_a\,d\lambda(a),\qquad u_a=\text{the uniform
+ probability on }[-a,a],
+\]
+with $\lambda_0\ge0$ and $\lambda$ a positive operator-valued measure. For scalar measures this is
+Khinchin's description of the symmetric unimodal laws \cite{DJ}. \Cref{fig:f07_symbols} shows the
+symbol of the comparison form for several measures, and \Cref{fig:f08_autocorr,fig:f09_spectra} the
+correlations and spectral measures of two spin chains. Set
+\[
+ \beta(T)=\text{the smallest eigenvalue of }\ \lambda_0+\int\min\Big(1,\frac{\pi^2}{4a^2T^2}\Big)
+ d\lambda(a),\quad \varepsilon(T)=\int_0^T\norm{C'(\tau)-C_\infty'(\tau)}\,d\tau .
+\]
+
+\begin{theorem}\label{thm:criterion}
+Suppose $\nu$ is unimodal, $\beta(T)>0$ and $\varepsilon(T)\le\beta(T)/4$. Then $\Ts(\mu)>T$ whenever
+$\mu\ge(\Lambda T)^2/\beta(T)+\Lambda T$.
+\end{theorem}
+The proof, in \Cref{sec:proofs}, shows $q_T\ge\beta(T)/4$: for the comparison family the form is
+diagonal in Fourier space with a nonnegative symbol, and the difference between $C$ and $C_\infty$
+is a small perturbation.
+
+
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.80\textwidth]{f07_symbols}
+\caption{The symbol $M(\xi)$ for correlation functions with Lorentzian, Gaussian,
+semicircle and hyperbolic-secant spectral measures, all nonnegative, and for two sharp lines at
+$\pm\omega_0$, negative for $|\xi|<\omega_0$.}
+\label{fig:f07_symbols}
+\end{figure}
+
+\begin{remark}
+The symbol is a boundary value of the resolvent used in Krylov methods:
+\phantomsection\label{a:symbolM}$M(\xi)=\lim_{\delta\to0}\xi\,\mathrm{Re}\,P(\xi+i\delta+\ad)^{-1}P$, and $P(z+\ad)^{-1}P$ is
+determined by the Lanczos coefficients of the easy operators. Lorentzian, Gaussian and
+hyperbolic-secant spectral measures, common in chaotic dynamics, all pass the test.
+\end{remark}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.82\textwidth]{f08_autocorr}
+\caption{Autocorrelation of $Z$ at momentum $\pi$ under a transverse-field Ising chain
+(integrable) and a mixed-field one (chaotic), eight spins.}
+\label{fig:f08_autocorr}
+\end{figure}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.82\textwidth]{f09_spectra}
+\caption{The corresponding spectral measures. Sharp lines at nonzero frequency are
+what works against the criterion.}
+\label{fig:f09_spectra}
+\end{figure}
+
+\subsection{A penalty of order $T$}
+
+\Cref{cor:linear} shows that a penalty of order $T$ is necessary. When correlations are integrable in
+time it is also sufficient. Easy operators which commute with $H$ play no part: let \phantomsection\label{a:Z}$\mathcal Z\subset
+L_{\mathbb C}$ be a space of such operators, \phantomsection\label{a:L0}$L_0$ its orthogonal complement in $L_{\mathbb C}$,
+$P_0$ the projection onto $L_0$, and let $C$, $C_\infty$, $\nu$ and $\varepsilon(T)$ be as above with
+$L_0$ in place of $L_{\mathbb C}$.
+
+\begin{theorem}\label{thm:sharp}
+Let $\nu$ be unimodal and supported in $[-\Lambda,\Lambda]$, where $\Lambda$ is at least the width of
+the spectrum of $H$, let \phantomsection\label{a:kappa}$\kappa=\int_{\R}\norm{C_\infty(\tau)}d\tau$ be finite, and let
+$\varepsilon(T)\le\frac12(1+\Lambda T)^{-2}$. Then $\Ts(\mu)>T$ for every $\mu\ge\Lambda(\Lambda\kappa+2)T$.
+\end{theorem}
+\begin{proof}
+Split an admissible $K$ as $K_{\mathcal Z}+K_0+K_Q$, with values in $\mathcal Z$, $L_0$ and the complement of $L$. For
+$u$ with values in $L_{\mathbb C}$ put \phantomsection\label{a:J}$J[u](s)=\tfrac12\int_0^T\operatorname{sgn}(s-r)e^{-i\ad(s-r)}
+u(r)\,dr$. Then $\mathcal A(K_1,K_2)=i\int_0^T\ip{\ad J[K_1]}{K_2}$ for all $K_1,K_2$, and $\mathcal A$
+is Hermitian. Since $\ad J[K_{\mathcal Z}]=0$,
+\begin{equation}\label{eq:split}
+ I_\mu(K)\ge\norm{K_{\mathcal Z}}^2+q_T(K_0)-2\,\norm{Q\ad J[K_0]}\,\norm{K_Q}
+ +\Big(1+\mu-\frac{\Lambda T}{2}\Big)\norm{K_Q}^2,
+\end{equation}
+with norms in $L^2([0,T])$. The point is to bound $Q\ad J[u]$ by $q_T(u)$ for $u=K_0$.
+
+Let $y(t)=\Lambda\int_0^te^{-\Lambda(t-r)}u(r)\,dr$ and $v=u-y$, so that $y'=\Lambda v$, $y(0)=0$ and
+$\hat v(\xi)=i\xi(\Lambda+i\xi)^{-1}\hat u(\xi)$. A unimodal measure in $[-\Lambda,\Lambda]$ has
+symbol at least $\min(1,\xi^2/\Lambda^2)\ge\xi^2/(\xi^2+\Lambda^2)$, so
+$q_T(u)\ge\norm{v}_{L^2(\R)}^2-\varepsilon(T)\norm u^2$. On $[0,T]$ one has
+$\norm y\le\Lambda T\norm v/\sqrt2$, hence $\norm u\le(1+\Lambda T)\norm v$ and
+\begin{equation}\label{eq:qv}
+ q_T(u)\ge\tfrac12\norm{v}^2_{L^2(\R)},\qquad
+ \norm{v}^2_{L^2(\R)}=\norm v^2+\frac{\norm{y(T)}^2}{2\Lambda},
+\end{equation}
+the second identity because $v=-y$ decays exponentially after $T$. Now integrate by parts in
+$J[y]$, using $y'=\Lambda v$:
+\[
+ \ad J[y](s)=-iy(s)+i\Lambda J[v](s)+\tfrac i2e^{i\ad(T-s)}y(T).
+\]
+The first term, which is as large as $u$ itself, lies in $L_{\mathbb C}$ and is removed by $Q$.
+Therefore
+\[
+ Q\ad J[u](s)=Q\Big((\ad+i\Lambda)J[v](s)+\tfrac i2e^{i\ad(T-s)}y(T)\Big).
+\]
+Schur's test gives $\norm{\int_0^Te^{i\ad r}w(r)\,dr}^2\le\kappa_T\norm w^2$ for $w$ with values in
+$L_0$, where $\kappa_T=\int_{-T}^T\norm{C(\tau)}d\tau$; since $\norm{C(\tau)-C_\infty(\tau)}\le
+\varepsilon(T)$ for $|\tau|\le T$, we have $\kappa_T\le\kappa+1/4\Lambda$. So
+$\norm{J[v](s)}^2\le\kappa_T\norm v^2/4$. Using $\norm{\ad+i\Lambda}\le\sqrt2\,\Lambda$, the
+Cauchy--Schwarz inequality in the pair $\big(\norm v,\norm{y(T)}/\sqrt{2\Lambda}\big)$ and \eqref{eq:qv},
+\[
+ \norm{Q\ad J[u]}^2\le c_1T\,q_T(u),\qquad c_1=\Lambda(\Lambda\kappa_T+1).
+\]
+Insert this into \eqref{eq:split} and complete the square: $I_\mu(K)>0$ for $K\neq0$ as soon as
+$1+\mu-\Lambda T/2>c_1T$, which holds for $\mu\ge\Lambda(\Lambda\kappa+2)T$. The inequalities used leave
+room to spare (in fact $\norm u\le(1+\Lambda T/\sqrt2)\norm v$, and $1+\mu>\Lambda T(\Lambda\kappa+7/4)$) and
+their two sides are continuous in $T$, so the same holds at slightly larger times: $\Ts(\mu)>T$.
+\end{proof}
+
+The hypothesis of integrable correlations excludes easy eigen-operators with nonzero frequency, as it
+must by \Cref{thm:eigen}. It allows conserved quantities, although these shorten the path globally
+(\Cref{prop:charge}).
+
+\section{Haar-distributed eigenvectors}\label{sec:haar}
+
+Let \phantomsection\label{a:V}$H=V\,\mathrm{diag}(E_1,\dots,E_N)V^\dagger$ with $V$ a Haar unitary and $E$ a spectrum with
+$|E_k|\le R$ and $\sum_kE_k=0$. Averaging over $V$ commutes with conjugation by unitaries, so it acts
+on traceless matrices by a scalar, and taking the trace of the superoperator gives
+\begin{equation}\label{eq:sff}
+ \mathbb E_V\big[e^{iH\tau}Ae^{-iH\tau}\big]=c(\tau)A,\qquad
+ c(\tau)=\frac{|\operatorname{tr}e^{-iH\tau}|^2-1}{N^2-1}.
+\end{equation}
+The mean correlation function of every traceless operator is the spectral form factor
+(\Cref{fig:f10_sff}), and a single eigenbasis stays close to it (\Cref{fig:f11_concentration}).
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.78\textwidth]{f10_sff}
+\caption{The identity \eqref{eq:sff} on five qubits: the average over 120 random eigenbases
+of the autocorrelation of one Pauli matrix (dots) against the spectral form factor of the same
+spectrum (line).}
+\label{fig:f10_sff}
+\end{figure}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.78\textwidth]{f11_concentration}
+\caption{The fluctuation of a single eigenbasis about $c(\tau)$ decreases like
+$1/N$.}
+\label{fig:f11_concentration}
+\end{figure}
+
+Let \phantomsection\label{a:rho}$\rho$ be a log-concave probability density supported in $[-R,R]$ (the semicircle law and the
+uniform law are examples), and $\eta$ the Wasserstein-1 distance between $\rho$ and the empirical
+measure of $E$.
+
+\begin{theorem}\label{thm:haar}
+Let $L$ be spanned by $H$ and \phantomsection\label{a:Oj}$d$ fixed traceless Hermitian operators $O_1,\dots,O_d$ of operator norm
+at most one which are orthonormal. There are constants $c,C>0$ depending only on $R$ and the variance
+of $\rho$ such that with probability at least $1-e^{-n}$ over $V$ the following holds for every $T\ge1$
+with
+\[
+ T^3\,d\,\sqrt{n+\log T}\le cN\quad\text{and}\quad T^4\eta\le c :
+\]
+$\Ts(\mu)>T$ for every $\mu\ge C\,T$.
+\end{theorem}
+The idea is that each easy correlation function concentrates on the form factor, whose limit
+$|\hat\rho|^2$ has a unimodal spectral measure; the proof is in \Cref{sec:proofs}.
+
+
+\begin{corollary}\label{cor:gue}
+Let $H$ be a traceless GUE matrix, normalised so that its density of
+states tends to the semicircle law on $[-2,2]$, and let $L$ be spanned by $H$ and all Pauli strings of
+weight at most $w$. There are constants $c,C>0$ such that, with probability tending to one as
+$n\to\infty$,
+\[
+ c\,(1+\mu)\le\Ts(\mu)\le C\,(1+\mu)\qquad\text{for all }0\le\mu\le2^{n/4}/n .
+\]
+\end{corollary}
+
+So the first conjugate time of such a Hamiltonian is proportional to the penalty: with a penalty
+exponential in the number of qubits the path $e^{-iHt}$ is locally shortest for an exponential time,
+and with a smaller penalty it is not.
+
+\section{The exact constant}\label{sec:exact}
+
+When the penalty is large the first conjugate time grows in proportion to it. The coefficient can be
+computed, because the second variation reduces to an operator in one variable that depends on $\mu$
+only through the length of an interval. Let $\Pi_\omega$ be the spectral projections of $\ad$ and
+$\nu(\{\omega\})=P\Pi_\omega P$ the spectral measure of the easy operators, so that
+$C(\tau)=\int e^{i\omega\tau}d\nu(\omega)$. For $\omega\in\operatorname{spec}\ad$ put
+$\lambda=\omega/(1+\mu)$ and $\omega'=\mu\omega/(1+\mu)$, and let \phantomsection\label{a:E}$E_{\mu,T}$ be the Hermitian operator
+on $L^2([0,T];L_{\mathbb C})$ with kernel
+\begin{equation}\label{eq:E}
+ E_{\mu,T}(s,r)=\int\frac{\lambda}{2}\,e^{-i\omega'(s-r)}
+ \Big(i\operatorname{sgn}(s-r)-\cot\frac{\lambda T}{2}\Big)d\nu(\omega),
+\end{equation}
+where the integrand at $\omega=0$ is read as its limit $-1/T$.
+
+\begin{theorem}\label{thm:reduction}
+Let $\mu>0$ and $0<T<2\pi(1+\mu)/\Lambda$. Then $I_\mu(K)>0$ for every $K\neq0$ satisfying
+\eqref{eq:K} if and only if $E_{\mu,T}<1/\mu$.
+\end{theorem}
+\begin{proof}
+Let $B(K)=(1+\mu)\int_0^T\norm K^2+i\int_0^T\ip{\ad\Phi}{\Phi'}$, so that
+$I_\mu(K)=B(K)-\mu\int_0^T\norm{PK}^2$. The form $B$ is diagonal in the eigenspaces of $\ad$. On the
+eigenspace $\omega$, where $\norm K=\norm{\Phi'}$, the substitution $\Phi=e^{i\lambda s/2}\psi$ gives
+\[
+ B(K)=(1+\mu)\int_0^T\Big(\norm{\psi'}^2-\frac{\lambda^2}{4}\norm\psi^2\Big)ds,\qquad
+ \psi(0)=\psi(T)=0,
+\]
+which is positive definite, and bounded below by a multiple of $\int\norm K^2$, because
+$|\lambda|T<2\pi$. Hence $I_\mu>0$ exactly when $\mu PB^{-1}P^*<1$; the operator $\mu PB^{-1}P^*$ is
+$\mu/(1+\mu)$ times the identity plus a compact operator. To find $B^{-1}g$ on one eigenspace, solve
+$(1+\mu)\Phi'-i\omega\Phi=e^{i\omega s}g-\kappa$ with $\Phi(0)=\Phi(T)=0$, the constant $\kappa$
+being fixed by the second condition, and put $K=e^{-i\omega s}\Phi'$. This is the Euler--Lagrange
+equation of $B(K)/2-\mathrm{Re}\int\ip Kg$ on the perturbations \eqref{eq:K}, and integrating it gives
+\[
+ (1+\mu)K(s)=g(s)+\int_0^T\frac\lambda2e^{-i\omega'(s-r)}
+ \Big(i\operatorname{sgn}(s-r)-\cot\frac{\lambda T}2\Big)g(r)\,dr .
+\]
+Therefore $PB^{-1}P^*=(1+E_{\mu,T})/(1+\mu)$, and $\mu(1+E)/(1+\mu)<1$ means $E<1/\mu$.
+\end{proof}
+
+The theorem replaces the computation of a matrix of size $N^2$ by one of size $\dim L$ times the number
+of time steps. On the three-qubit example of \Cref{sec:numerics} the two methods give the same first
+conjugate time (at $\mu=16$, $14.6608$ after extrapolation in the step against $14.6610$).
+
+\paragraph{The limit of large systems.}
+Suppose now that all easy operators have the same correlation function and that its spectrum has a
+density, $\nu=\rho(\omega)\,d\omega$, with $\rho$ even, bounded, piecewise H\"older continuous and
+supported in $[-\Lambda,\Lambda]$. For $x>0$ let $M(x)=\mathrm{p.v.}\!\int\frac{x}{x+\omega}\rho(\omega)\,d\omega$,
+and put \phantomsection\label{a:t}$t=T/(1+\mu)$.
+
+\begin{theorem}\label{thm:symbol}
+Let $0<t<2\pi/\Lambda$ and suppose that
+\begin{equation}\label{eq:criterion}
+ M(x)+\pi x\,\rho(x)\cot\frac{xt}{2}\ \ge c_0>0\qquad\text{for all }x>0 .
+\end{equation}
+Then $\mu E_{\mu,t(1+\mu)}\le1-c_0$ for every $\mu>0$.
+\end{theorem}
+\begin{proof}
+$E_{\mu,T}$ is the restriction to $[0,T]$ of convolution with a kernel $k$ on the line, so it suffices
+to bound the Fourier transform $\hat k$. Since $\int\operatorname{sgn}(\tau)e^{-i\eta\tau}d\tau=
+-2i/\eta$ as a principal value, and $\lambda T=\omega t$,
+\[
+ \hat k(\xi)=\frac1{1+\mu}\Big(\mathrm{p.v.}\!\int\frac{\omega\,\rho(\omega)}{\xi+\omega'}d\omega
+ -\pi\int\omega\cot\frac{\omega t}2\,\delta(\xi+\omega')\,\rho(\omega)\,d\omega\Big).
+\]
+Put $\xi=\mu x/(1+\mu)$, so that $\xi+\omega'=\mu(x+\omega)/(1+\mu)$. The two terms give
+\begin{equation}\label{eq:symbol}
+ \mu\,\hat k(\xi)=1-M(x)-\pi x\,\rho(x)\cot\frac{xt}{2},
+\end{equation}
+and the right side is even in $x$.
+\end{proof}
+
+Condition \eqref{eq:criterion} can be read off from a phase. Let $\theta(x)\in[0,\pi]$ be the argument
+of $M(x)+i\pi x\rho(x)$. For a unimodal density $\rho$, \eqref{eq:criterion} holds with some $c_0$ for every $t<t_*$, where
+\begin{equation}\label{eq:tstar}
+ t_*=\inf_{0<x<\Lambda,\ \rho(x)>0}\ \frac{2\big(\pi-\theta(x)\big)}{x},
+\end{equation}
+provided the left side stays away from zero at the ends. The same symbol shows that $t_*$ cannot be
+improved: if $t>t_*$ then the left side of \eqref{eq:criterion} is negative at some $x$, and a wave
+packet of that frequency and of length $t(1+\mu)$ gives $\mu\ip g{Eg}>\norm g^2$ for large $\mu$.
+Nothing in the proof of \Cref{thm:symbol} uses that $\rho$ is a number: for an operator-valued density
+it holds verbatim if \eqref{eq:criterion} is read as an inequality of operators for all $x\neq0$. For a unimodal $\rho$ one has $M\ge0$, hence
+$\theta\le\pi/2$ and $t_*\ge\pi/\Lambda$. A uniform density on $[-\Lambda,\Lambda]$ has
+$t_*\Lambda=5.120\ldots$, below the value $2\pi$ that a single hard eigen-operator of the largest
+frequency would give: there the first conjugate point is produced by a collective perturbation.
+
+\paragraph{From the limit to a finite system.}
+Only the error of the correlation functions integrated over times up to order $\mu$ matters.
+
+\begin{theorem}\label{thm:transfer}
+Let $\rho$ be a density for which $\mu E_\infty\le1-c_0$ as in \Cref{thm:symbol}, supported in
+$[-\Lambda_0,\Lambda_0]$ with $\Lambda_0t<2\pi$, let $C_\infty(a)=\int e^{i\omega a}\rho(\omega)\,d\omega$,
+and suppose that the spectrum of $H$ has width at most $\Lambda_0$. Put $T=t(1+\mu)$. For every $m\ge2$
+there are constants $C,C_m$, depending only on $t$, $\Lambda_0$ and $m$, such that for all $\mu>0$ and
+$R\ge1$
+\begin{equation}\label{eq:transfer}
+ \mu\,\norm{E_{\mu,T}-E_\infty}\ \le\ C\int_{|a|\le t\mu+R}\norm{C(a)-C_\infty(a)}\,da+C_m\,\mu R^{-m}.
+\end{equation}
+If the right side is less than $c_0$, then $\Ts(\mu)\ge t(1+\mu)$.
+\end{theorem}
+\begin{proof}
+Choose smooth compactly supported $f_\pm$ which equal
+$\frac\omega2\big(\pm i-\cot\frac{\omega t}2\big)$ on $[-\Lambda_0,\Lambda_0]$, and write
+$f_\pm(\omega)=\int g_\pm(a)e^{i\omega a}da$ with $g_\pm$ rapidly decreasing. For $\pm\tau>0$ the kernel
+of $E_{\mu,T}$ at $\tau=s-r$ is
+$k(\tau)=(1+\mu)^{-1}\int g_\pm(a)\,C\big(a-\tfrac{\mu\tau}{1+\mu}\big)da$, and the kernel $k_\infty$ of
+\phantomsection\label{a:Einf}$E_\infty$ is the same expression with $C_\infty$. By Schur's test
+$\norm{E_{\mu,T}-E_\infty}\le\int_{-T}^T\norm{k(\tau)-k_\infty(\tau)}d\tau$. Substitute
+$b=\mu\tau/(1+\mu)$, which runs over $|b|\le t\mu$:
+\[
+ \mu\,\norm{E_{\mu,T}-E_\infty}\le\sum_\pm\int|g_\pm(a)|\int_{|b|\le t\mu}
+ \norm{C(a-b)-C_\infty(a-b)}\,db\,da .
+\]
+For $|a|\le R$ the inner integral is at most the integral in \eqref{eq:transfer}. For $|a|>R$ use
+$\norm{C-C_\infty}\le2$ and the decay of $g_\pm$. The last claim follows from $\mu E_\infty\le1-c_0$ and
+\Cref{thm:reduction}.
+\end{proof}
+
+\paragraph{Random matrices.}
+For the Gaussian unitary ensemble the integrated error stays small almost up to the Heisenberg time,
+which is of order $N$. What is needed about the eigenvalues is a crude bound on the form factor.
+
+\begin{lemma}\label{lem:gue}
+Let $H$ be a GUE matrix of size $N$ normalised as in \Cref{cor:gue}, before the trace is removed. There
+is a constant $C$ such that for $1\le a\le N$
+\[
+ \mathbb E\,\big|\operatorname{tr}e^{-iHa}\big|^2\le C\big(N^2a^{-3}+a\log(1+a)\big).
+\]
+\end{lemma}
+\begin{proof}
+The eigenvalues form a determinantal process whose kernel is the projection $P_N$ on the first $N$
+oscillator states $\ket0,\dots,\ket{N-1}$, with position operator $X=(b+b^\dagger)/\sqrt N$. So
+$\mathbb E\operatorname{tr}f(H)=\operatorname{tr}P_Nf(X)$, and for $|f|=1$ the variance of
+$\operatorname{tr}f(H)$ is $\frac12\norm{[P_N,f(X)]}_{\rm HS}^2$. With $x=a^2/N$ one has
+$\bra me^{iaX}\ket m=e^{-x/2}L_m(x)$ and
+$\bra{m+1}e^{iaX}\ket m=\frac{ia}{\sqrt{N(m+1)}}e^{-x/2}L^{1}_m(x)$, and the classical uniform bounds for
+Laguerre functions \cite{AskeyWainger}, \cite[Lemma 1.5.3]{Thangavelu} bound the normalised functions by $C(x\nu)^{-1/4}$ for
+$1/\nu\le x\le\nu/2$, where $\nu$ is about $4N$. The point $x=a^2/N$ lies in this range for $1\le a\le N$, so all
+matrix elements of $e^{\pm iaX}$ between the states $\ket{N-1},\ket N$ are at most $Ca^{-1/2}$. First,
+$\operatorname{tr}P_Ne^{iaX}=e^{-x/2}L^1_{N-1}(x)=\frac{N}{ia}\bra Ne^{iaX}\ket{N-1}$, of modulus at most
+$CNa^{-3/2}$. Second, $e^{iaX}P_Ne^{-iaX}-P_N=\int_0^ae^{isX}Ke^{-isX}ds$ with
+$K=i[X,P_N]=i\big(\ket N\bra{N-1}-\ket{N-1}\bra N\big)$, so
+\[
+ \norm{[P_N,e^{iaX}]}_{\rm HS}^2=\int_0^a\!\!\int_0^a
+ \operatorname{tr}\big(Ke^{i(u-s)X}Ke^{-i(u-s)X}\big)\,ds\,du .
+\]
+Each of the four terms of the trace is a product of two such matrix elements, hence at most
+$C(1+|u-s|)^{-1}$, and the double integral is at most $Ca\log(1+a)$.
+\end{proof}
+
+\begin{theorem}\label{thm:exact}
+Let $H$ and $L$ be as in \Cref{cor:gue}. Then
+\[
+ \sup_{0\le\mu\le2^n/n^{w+1}}\Big|\frac{\Ts(\mu)}{1+\mu}-\frac\pi2\Big|\ \longrightarrow\ 0
+ \qquad\text{in probability as }n\to\infty .
+\]
+\end{theorem}
+\begin{proof}
+\emph{Upper bound.} \Cref{thm:eigen} gives $\Ts(\mu)\le2\pi(1+\mu)/\Lambda$, and $\Lambda\to4$.
+
+\emph{The limit density.} Let $\rho$ be the law of the difference of two independent semicircle
+variables, supported in $[-4,4]$. We check \eqref{eq:criterion} for every $t<\pi/2=2\pi/\Lambda$. The
+left side increases when $t$ decreases, so it is enough to prove that at the endpoint $t=\pi/2$ it is
+positive on $(0,4)$; it tends to $2\pi\rho(0)/t>0$ at $0$, and it is positive for $x\ge4$. Since $\rho$ is
+unimodal and supported in $[-4,4]$, the formula for $M$ in the proof of \Cref{thm:criterion} gives
+$M(x)\ge\min(1,x^2/16)$. For $x\le2$ the cotangent is nonnegative. For $2<x<4$ let $d=4-x$. The
+semicircle density at distance $v$ from the edge is at most $\sqrt v/\pi$, so
+$\rho(x)\le\pi^{-2}\int_0^d\sqrt{v(d-v)}\,dv=d^2/8\pi$, and $|\cot(\pi x/4)|=\cot(\pi d/4)$. It is
+therefore enough that $2d^2\cot(\pi d/4)<x=4-d$. With $\cot y\le1/y-y/3$ one gets
+\[
+ 2d^2\cot\frac{\pi d}4+d\ \le\ \Big(\frac8\pi+1\Big)d-\frac{\pi}{6}d^3<4\qquad(0<d<2),
+\]
+the maximum of the middle expression being about $3.55$.
+
+\emph{Finite size.} Fix $t<\pi/2$ and let \phantomsection\label{a:Mn}$M_n=N/n^{w+1}$, $R=N^{1/10}$, $B=2M_n+R$. On the line of $H$
+the kernel \eqref{eq:E} is the constant $-1/T$, which is negative. On the orthogonal complement, of
+dimension $d$ of order $n^w$, let \phantomsection\label{a:C0}$C_0$ be as in the proof of \Cref{thm:haar}, and
+$c_\infty(a)=\int e^{i\omega a}\rho(\omega)\,d\omega=|J_1(2a)/a|^2$. The spectrum of the finite matrix may be slightly wider than $4$, so fix
+\phantomsection\label{a:Lam0}$\Lambda_0\in(4,2\pi/t)$; with probability tending to one the width is at most $\Lambda_0$. By
+\Cref{thm:transfer}, applied on this complement with $m=11$, it is enough to show that $\int_{|a|\le B}\norm{C_0(a)-c_\infty(a)}da\to0$ in probability.
+
+First, $C_0(a)-c(a)$, where $c$ is the form factor \eqref{eq:sff}. In this step the eigenvalues are fixed, in a set of probability tending to one on which the operator
+norm of $H/\norm H$ is bounded, and means and variances are over the eigenvectors $V$. Each $B_{jk}(a)$ has mean
+$c(a)\delta_{jk}$ and is Lipschitz with constant $C/\sqrt N$, so its variance is at most $C/N^2$
+\cite[Theorem 5.17]{Meckes}; the same holds for the numbers $v_j$, which have mean zero. On the event
+$\norm v\le1/2$, whose probability tends to one, the formula
+$C_0=W^{-1/2}(B-vv^\dagger)W^{-1/2}$ gives $\norm{C_0-c}\le\frac43\big(\norm{B-c}_{\rm HS}+2\norm v^2\big)$.
+Its expectation is at most $Cd/N$, so the integral over $|a|\le B$ is of order $Bd/N$, which tends to zero.
+
+Second, $c-c_\infty$, which depends on the eigenvalues only. Removing the trace does not change
+$|\operatorname{tr}e^{-iHa}|$. For $|a|\le\beta$, with $\beta\ge1$ fixed, $c\to c_\infty$ uniformly in
+probability by Wigner's theorem. For $\beta\le|a|\le B$ we have $c_\infty\le C|a|^{-3}$, $c\ge-1/(N^2-1)$,
+and by \Cref{lem:gue} $\mathbb E\,c(a)\le C\big(|a|^{-3}+|a|\log(1+|a|)/N^2\big)$. Hence
+\[
+ \mathbb E\int_{\beta\le|a|\le B}|c-c_\infty|\,da\le C\Big(\beta^{-2}+\frac{B^2\log B}{N^2}+\frac{B}{N^2}\Big),
+\]
+whose limit is $C\beta^{-2}$. Since $\beta$ is arbitrary, the integral tends to zero in probability. So
+$\Ts(\mu)\ge t(1+\mu)$ for all $0<\mu\le M_n$ on one event; for $\mu=0$ it follows from \Cref{thm:bandwidth}, since $2\pi/\Lambda\ge2\pi/\Lambda_0>t$ on the same event.
+\end{proof}
+
+So for these Hamiltonians the straight path stops being locally shortest at $T=\frac\pi2(1+\mu)$, which
+is $2\pi(1+\mu)/\Lambda$: among all perturbations the extremal hard eigen-operator
+$|E_{\max}\rangle\langle E_{\min}|$ is, to leading order, as good as any. With a penalty of order
+$N/n^{w+1}$ the path is locally shortest for a time within a power of $n$ of the Heisenberg time. For
+Haar-distributed eigenvectors and another log-concave density of states with $\eta\le n^4/N$,
+\Cref{thm:transfer} together with $|c(a)-c_\infty(a)|\le C(1+|a|)\eta$ gives, if the spectrum of
+$H$ is no wider than the support of that density,
+$\Ts(\mu)\ge(t_*-o(1))(1+\mu)$ for $\mu\le2^{n/2}/n^3$, with $t_*$ computed for the difference of two
+samples of that density.
+
+\section{The conjugate time at every penalty}\label{sec:square}
+
+\Cref{thm:exact} stops where the penalty reaches the Heisenberg time. Beyond it the first conjugate time
+keeps growing with the penalty until it reaches $4^n$, and then stays there, all up to powers of $n$.
+
+\begin{theorem}\label{thm:square}
+Let $H$ and $L$ be as in \Cref{cor:gue}. There is a constant $C_0$, depending only on $w$, such that with
+probability tending to one as $n\to\infty$, simultaneously for every $\mu>0$,
+\[
+ n^{-C_0}\min(1+\mu,4^n)\ \le\ \Ts(\mu)\ \le\ n^{C_0}\min(1+\mu,4^n).
+\]
+Moreover $\Ts(\mu)\le4^nn^{7}$ for every $\mu$.
+\end{theorem}
+
+The order $4^n$ also limits global minimality. Every unitary on $n$ qubits is a product of $O(4^n)$
+one-qubit gates and CNOT gates \cite{VMS04}, and each gate is a bounded time evolution under Pauli strings
+of weight at most two. So for $w\ge2$ the distance from the identity to any unitary is $O(4^n)$ at every
+penalty, while the straight path to $e^{-iHt}$ has length $t\norm H$, with $\norm H\to1$ here. With
+\Cref{prop:global}, the straight path is therefore not a shortest path after a time of order
+$\min(\sqrt{1+\mu},4^n)$. In particular it can stay shortest up to times of order $4^n$ only if $\mu$ is at
+least a constant times $16^n$.
+
+\paragraph{What is left to prove.}
+Write $N=2^n$. The bound $\Ts(\mu)\le2\pi(1+\mu)/\Lambda$ is \Cref{thm:eigen}, and $\Ts(\mu)\le N^2n^7$ is
+proved at the end of the section. For $\mu\le N/n^{w+1}$ the lower bound is \Cref{thm:exact}. By \Cref{thm:bandwidth} $\Ts(\mu)$
+does not decrease, so $\Ts(\mu)\ge N/n^{w+1}$ for all larger $\mu$. Put $B=9w+24$ and $T_0=N^2n^{-B}$. It remains to
+show that, with high probability, for every $T=2^j$ in $[Nn^B,T_0]$, every $\mu\ge Tn^B$ and every admissible
+$K\ne0$ on $[0,T]$,
+\begin{equation}\label{eq:positive}
+ I_\mu(K)>0 ,
+\end{equation}
+so that $\Ts(\mu)>T$. Taking for $T$ the largest such power below $\mu n^{-B}$ gives the theorem with
+$C_0=2B+w+2$.
+
+Here $K$ takes values in the complexification of the whole algebra and satisfies
+$\int_0^Te^{i\ad r}K(r)\,dr=0$, and $q_T(K)$ is defined by the same formula as for easy $K$. Let \phantomsection\label{a:KL}$K_L=PK$ be
+the easy part, $K_Q=K-K_L$, and let $a$ and $b$ be the $L^2$ norms of $K_L$ and $K_Q$. Then
+$I_\mu(K)=q_T(K)+\mu b^2$.
+
+\paragraph{Symbols of this proof.}
+Let \phantomsection\label{a:psi}$E_m$ and $\psi_m$ be the eigenvalues and eigenvectors of $H$, $\omega_{mn}=E_m-E_n$,
+$h=H/\norm H$ and $\lambda_m=\bra{\psi_m}h\ket{\psi_m}$, and let \phantomsection\label{a:dsq}$h,O_2,\dots,O_d$ span $L_{\mathbb C}$ with
+Pauli strings $O_j$. Write $f(x)=\int_0^Te^{ixs}K(s)\,ds=f_L+f_Q$ for the transform and its easy and hard
+parts, $f_{mn}=\bra{\psi_m}f\ket{\psi_n}$, and
+\[
+ f_L(x)=c_1(x)h+\sum_{j\ge2}c_j(x)O_j,\qquad c=(c_2,\dots,c_d),
+\]
+and let \phantomsection\label{a:amn}$a_{mn}\in\mathbb C^{d-1}$ be the vector with $a_{mn}^\dagger c=\sum_jc_j\bra{\psi_m}O_j\ket{\psi_n}$.
+The eigenvectors are Haar distributed and independent of the eigenvalues. Admissibility says that
+$f_{mn}(\omega_{mn})=0$. Since $h$ is diagonal in this basis,
+\begin{equation}\label{eq:zeros}
+ a_{mn}^\dagger c(\omega_{mn})=-\varepsilon_{mn}\qquad(m\ne n),\qquad
+ \varepsilon_{mn}=\bra{\psi_m}f_Q(\omega_{mn})\ket{\psi_n},
+\end{equation}
+and $\sum_{m\ne n}|\varepsilon_{mn}|^2\le TNb^2$, because $|F(x)|^2\le(T/2\pi)\int|F|^2$ for the transform $F$
+of a function on $[0,T]$.
+
+\paragraph{A smoothed form of $q_T$.}
+Fix a smooth even $\chi$ equal to $1$ on $[-1,1]$ and to $0$ outside $[-2,2]$, put
+\phantomsection\label{a:kT}$k_T(u)=\int_0^\infty\sin(ut)\,\chi(t/T)\,dt$ and $\sigma_x(\omega)=1+\omega\,k_T(x-\omega)$. Then
+$|k_T|\le C\min(T,1/|u|)$ and $|k_T(u)-1/u|\le C_k|u|^{-1}(T|u|)^{-k}$ for every $k$.
+
+\begin{lemma}\label{lem:symbol}
+For admissible $K$
+\[
+ q_T(K)=\frac1{2\pi N}\int_{\mathbb R}\sum_{m,n}\sigma_x(\omega_{mn})\,|f_{mn}(x)|^2\,dx.
+\]
+\end{lemma}
+\begin{proof}
+Let \phantomsection\label{a:Phimn}$\Phi_{mn}=\bra{\psi_m}\Phi\ket{\psi_n}$. The function
+$\Psi_{mn}(s)=e^{-i\omega_{mn}s}\Phi_{mn}(s)$ vanishes at $0$ and $T$ and satisfies
+$\Psi_{mn}'=-i\omega_{mn}\Psi_{mn}+K_{mn}$, so its Fourier transform is
+$f_{mn}(x)/i(\omega_{mn}-x)$. Parseval's identity gives
+\[
+ q_T(K)=\frac1{2\pi N}\int\sum_{m,n}\frac{x}{x-\omega_{mn}}\,|f_{mn}(x)|^2\,dx,
+\]
+the factor being $1$ when $\omega_{mn}=0$. Write it as $1+\omega_{mn}/(x-\omega_{mn})$ and let
+$g=|f_{mn}|^2$ with $m\ne n$. The Fourier transform of $g$ is supported in $[-T,T]$ and
+$g(\omega_{mn})=0$. Hence $\int g(x)\,(x-\omega_{mn})^{-1}dx=\int g(x)\,k_T(x-\omega_{mn})\,dx$, because
+$k_T(u)$ and $(1-\cos uR)/u$ with $R>T$ have the same integral against $g(\cdot+\omega_{mn})$, and the
+latter tends to the integral against $1/u$.
+\end{proof}
+
+With $v_j=\ip h{O_j}$ define
+\[
+ D=\frac1N\sum_ma_{mm}a_{mm}^\dagger,\qquad
+ S(x)=D+\frac1N\sum_{m\ne n}\sigma_x(\omega_{mn})\,a_{mn}a_{mn}^\dagger,
+\]
+and let $S_+(x)$ be the same sum with $|\sigma_x|$ in place of $\sigma_x$. Then
+\begin{equation}\label{eq:blocks}
+\begin{aligned}
+ \frac1N\sum_{m,n}\sigma_x(\omega_{mn})\,|\bra{\psi_m}f_L\ket{\psi_n}|^2
+ &\ge\tfrac12|c_1|^2+c^\dagger\big(S(x)-2vv^\dagger\big)c ,\\
+ \frac1N\sum_{m,n}|\sigma_x(\omega_{mn})|\,|\bra{\psi_m}f_L\ket{\psi_n}|^2
+ &\le2|c_1|^2+2c^\dagger S_+(x)\,c .
+\end{aligned}
+\end{equation}
+Also $\norm{S(x)}\le CT$, since $N^{-1}\sum_{m,n}a_{mn}a_{mn}^\dagger$ is the identity.
+
+\paragraph{Typical events.}
+Set $x_1=n^{-w-2}/N$ and $\gamma=n^{-w-4}$. The following hold with probability tending to one; $C$
+denotes constants depending only on $w$.
+\begin{enumerate}
+\item The spectrum lies in $[-2-\gamma,2+\gamma]$ \cite{LedouxRider} and the distribution function of the
+eigenvalues is within $n/N$ of the semicircle one \cite{GoetzeTikhomirov}.
+\item $Q=\sum_{m\ne n}\omega_{mn}^{-2}\le nN^3$. Indeed $\mathbb E\,Q=N^2(N-1)/2$: integrate by parts the
+divergence of $\big(\sum_{j\ne i}(E_i-E_j)^{-1}\big)_i$ against the eigenvalue density
+$\prod_{i<j}(E_i-E_j)^2e^{-N\sum E_i^2/2}$, and use that the three-index terms of
+$\sum_i\big(\sum_j(E_i-E_j)^{-1}\big)^2$ cancel. In particular every gap is at least
+$N^{-3/2}n^{-1/2}$, far larger than $1/T_0$.
+\item $|a_{mn}|^2\le Cn^{w+1}/N$ for all $m,n$, by concentration on the unitary group \cite{Meckes}.
+\item $ND=1+o(1)$ and $|v|^2\le n^{w+1}/N^2$. The means are $N D\approx1$ and $v=0$, and the Poincar\'e
+inequality on $U(N)$ gives variances $O(N^{-1})$ for $ND$ and $O(N^{-2})$ for $v_j$.
+\item The matrix $R=N^{-1}\sum_{|\omega_{mn}|\ge4x_1}\omega_{mn}^{-1}a_{mn}a_{mn}^\dagger$ has norm at most
+$1$. Its mean over the eigenvectors vanishes because $\omega_{nm}=-\omega_{mn}$, and the same inequality
+bounds the variance of each entry by $CN^{-4}Q\le Cn/N$.
+\item $\sum_{m\ne n}|\omega_{mn}|^{-1}\le n^2N^2$. The mean is $O(N^2n)$.
+\item The number of pairs with $|\omega_{mn}|\le4x_1$ is at most $Nn^{-3w-5}$. Uniformly in $x$, the
+number of pairs $m\ne n$ with $|\omega_{mn}-x|\le1/T_0$ is at most $Cn^{B}$; it is at most $Cn^{B-2w-4}$ if
+$|x|\le6x_1$, and at most $C\max(n^{B}\gamma^2,n^2)$ if $|x|\ge4-3\gamma$.
+\end{enumerate}
+Let \phantomsection\label{a:rhok}$\rho_k$ be the correlation functions of the eigenvalues. Fischer's inequality for the determinants gives
+$\rho_{2k}\le\prod\rho_2$ over any pairing of the points. For (7), since gaps exceed $2/T_0$, each eigenvalue
+is the first member of at most one pair in the window and the second of at most one, so among $3k$ pairs
+there are $k$ without common points. The chance of that is at most $\mu_W^k/k!$, where $\mu_W$ is the expected
+number of pairs in the window. Now $\rho_1\le CN$, $\rho_2\le\rho_1\rho_1$ and
+$\rho_2(y,z)\le CN^4(y-z)^2$, which give $\mu_W\le Cn^B$ for every window and $\mu_W\le Cn^{B-2w-4}$ near $0$,
+and the decay of $\rho_1$ at the edges gives $\mu_W\le Cn^{B}\gamma^2$ near $\pm4$. A union bound over $O(T_0)$
+windows finishes (7), and its first claim is Markov's inequality. A window of half-width $1/T$ with
+$T\le T_0$ is covered by at most $2T_0/T$ windows of half-width $1/T_0$, so each of the three bounds of (7)
+holds at scale $1/T$ after multiplication by $2T_0/T$.
+
+From now on $T$ is a power of $2$ in $[Nn^B,T_0]$. There are fewer than $2n$ of them.
+
+\begin{lemma}\label{lem:size}
+For every $x$, $\norm{S_+(x)}\le Cn^{w+2}$. For $|x|\le2x_1$, $\norm{S_+(x)}\le Cn/N$.
+\end{lemma}
+\begin{proof}
+We have $|\sigma_x(\omega)|\le1+C|\omega|\min(T,1/|x-\omega|)$. The terms $1$ contribute at most the
+identity. By (7) a window of half-width $1/T$ holds at most $CN^2/T$ pairs, so cutting the line into such
+windows around $x$ gives $\sum_{m\ne n}\min(T,1/|x-\omega_{mn}|)\le CN^2n$. With (3) and (4) this is the first
+claim. Let $|x|\le2x_1$. For the pairs with $|\omega|\ge4x_1$ we have $|x-\omega|\ge|\omega|/2$, hence
+$|\sigma_x(\omega)|\le4x_1/|\omega|+C/(T\omega)^2$, and by (2) and (6) the sum of these is at most
+$4x_1n^2N^2+CnN^3/T^2\le CNn^{-w}$. The pairs with $|\omega|<4x_1$ number at most $Nn^{-3w-5}$, and
+$|\sigma_x(\omega)|\le1+4x_1|k_T(x-\omega)|$. By (7) the sum of $|k_T(x-\omega)|$ over them is at most
+$CN^2n^{-2w-3}$, so their sum of $|\sigma_x|$ is at most $CNn^{-3w-5}$. Multiply by the bound (3) and add $D$.
+\end{proof}
+
+\begin{lemma}\label{lem:positive}
+$S(x)-2vv^\dagger\ge1/2N$ for $|x|\le2x_1$, and $S(x)-2vv^\dagger\ge1/3$ for $|x|\ge4-\gamma$.
+\end{lemma}
+\begin{proof}
+Let $|x|\le2x_1$. By the last proof the pairs with $|\omega_{mn}|<4x_1$ contribute a matrix of norm $o(1/N)$.
+For the other pairs $\sigma_x(\omega)=x/(x-\omega)+O\big((T\omega)^{-2}\big)$, and
+$x/(x-\omega)=-x/\omega+O(x^2/\omega^2)$. The first term sums to $-xR$, of norm at most $2x_1=o(1/N)$. The
+second has norm at most $Cn^{w+1}N^{-2}x_1^2Q=o(1/N)$, and the error at most $Cn^{w+1}N^{-2}Q/T^2=o(1/N)$.
+Since $ND=1+o(1)$ this is the first claim.
+
+If $|x|\ge6$ then every $\sigma_x(\omega_{mn})$ exceeds $1/2$, and $S(x)\ge1/3$. Let $4-\gamma\le|x|\le6$ and
+split the sum with a smooth function of $(\omega_{mn}-x)/\gamma$ that vanishes on $[-1,1]$ and equals $1$
+outside $[-2,2]$. The pairs with $|\omega_{mn}-x|\le2\gamma$ number at most $CN^2\gamma^3$ by (1), and by (7)
+their sum of $|\sigma_x|$ is at most $CN^2\big(\gamma^3+(\gamma^2+n^{2-B})n\big)$. By (3) their norm is $o(1)$.
+In the other pairs $\sigma_x(\omega)$ is $x/(x-\omega)$ up to a negligible error. Their sum is a Lipschitz
+function of the eigenvectors with constant $C/\gamma\sqrt N$, so it is uniformly close to its mean, and by
+(1) the mean tends to $M(x)-O(\gamma)$, where $M$ is the function of \Cref{thm:symbol} for the law of the
+difference of two semicircle variables. Since $M(x)\ge\min(1,x^2/16)$, we get the second claim.
+\end{proof}
+
+\paragraph{The frequencies in between carry little weight.}
+It remains to treat $I=\{2x_1\le|x|\le4-\gamma\}$. Here the conditions \eqref{eq:zeros} are so dense that they
+control $c$. Put $p=3n$, $\ell=p/10T$, $\Lambda_p=1+\frac2\pi\log p$, $r=\ell/(8p^2\sqrt d\,\Lambda_p)$ and
+$M_0=\lfloor N^2r\gamma^3n^{-2w-5}\rfloor$. Note that $M_0\ge n^{2w+6}$ and $Nr\le n^{-B}$.
+
+\begin{lemma}\label{lem:pairs}
+With probability tending to one, for every $T$ as above, every interval $Y$ of length $r$ whose centre $x$
+satisfies $x_1\le|x|\le4-\gamma/2$ contains $\omega_{mn}$ for $M_0$ pairs with all $2M_0$ indices distinct.
+\end{lemma}
+\begin{proof}
+Take the centre $x$ positive. One can choose at least $cN\gamma$ intervals $I_k$ of length $1/N$ so that
+$y$ and $y-x$ lie at distance at least $\gamma/8$ from $\pm2$ for $y\in I_k$, and so that the sets
+$I_k\cup(I_k-Y)$ are disjoint. Let $Y_k$ be the event that some eigenvalues $y\in I_k$ and $z$ have
+$y-z\in Y$, and $X_k$ the number of such pairs. The sine kernel limit, uniform in this range
+\cite{DKMVZ}, gives $\rho_2(y,z)\ge cN^2\gamma^2\min(1,N^2(y-z)^2)$, hence
+$\mathbb E X_k\ge cNr\gamma^2n^{-2w-4}$. By Fischer's inequality and $\rho_1\le CN$ one has
+$\mathbb E X_k^2\le(\mathbb EX_k)^2+(1+CNr)\,\mathbb EX_k$, and $\mathbb EX_k\le CNr$ is small. So
+$\mathbb P(Y_k)\ge\mathbb EX_k/2$. Determinantal processes are negatively associated \cite{Ghosh} and the
+$Y_k$ are increasing events on disjoint sets, so Chernoff's lower bound applies \cite{DubhashiRanjan}: with
+\[
+ \nu=\sum_k\mathbb P(Y_k)\ge cN^2r\gamma^3n^{-2w-4}\ge 3M_0+100n
+\]
+at least $\nu/2$ of the $Y_k$ occur outside an event of probability $e^{-\nu/8}$. Different $k$ use
+different eigenvalues. A union bound over a net of intervals of length $r/2$, and over $T$, ends the proof.
+\end{proof}
+
+The pairs of \Cref{lem:pairs} can be chosen from the eigenvalues alone. Then concentration on $U(N)$, over
+a net of unit vectors in $\mathbb C^{d-1}$ and over the intervals of the net, shows that for all of them
+\begin{equation}\label{eq:frame}
+ \tfrac12\le\frac N{M_0}\sum_{s\le M_0}a_sa_s^\dagger\le 2,
+\end{equation}
+where $a_s=a_{m_sn_s}$: the square root of $\frac N{M_0}\sum|a_s^\dagger u|^2$ is Lipschitz with constant
+$C\sqrt{Nd/M_0}$, because the indices are distinct, and $M_0/d$ is much larger than $d+n$.
+
+Now let $J$ be an interval of length $\ell$ that meets $I$, let $y_1,\dots,y_p$ be its Chebyshev points,
+$P$ the Taylor polynomial of $c$ of degree $p-1$ at the middle of $J$, and $R=c-P$. For each $i$ take
+$M_0$ points $y_s=\omega_{m_sn_s}$ within $r$ of $y_i$. By \eqref{eq:zeros},
+$a_s^\dagger P(y_i)=a_s^\dagger\big(P(y_i)-P(y_s)\big)-a_s^\dagger R(y_s)-\varepsilon_{m_sn_s}$, and \eqref{eq:frame}
+gives
+\[
+ |P(y_i)|\le2\sqrt d\,\big(r\max_J|P'|+\max_J|R|\big)+\sqrt{2N/M_0}\,E_i,\qquad
+ E_i^2=\sum_s|\varepsilon_{m_sn_s}|^2 .
+\]
+Markov's inequality gives $\max_J|P'|\le2p^2\ell^{-1}\max_J|P|$, and interpolation at Chebyshev points gives
+$\max_J|P|\le\Lambda_p\max_i|P(y_i)|$. With our $r$ these yield, with $E_J^2=\sum_iE_i^2$,
+\[
+ \max_J|c|\le5\Lambda_p\sqrt d\,\frac{(\ell/2)^p}{p!}\max_J|c^{(p)}|+3\Lambda_p\sqrt{N/M_0}\,E_J .
+\]
+For a function $F$ of exponential type $T$ and disjoint intervals of length $\ell$,
+$\sum_J\max_J|F|^2\le(\ell^{-1}+2T)\int|F|^2$, and $\int|c^{(p)}|^2\le T^{2p}\int|c|^2$. No pair $(m,n)$ is used
+for two points, since the intervals about the Chebyshev points of all the $J$ are disjoint, so
+$\sum_JE_J^2\le TNb^2$. Summing over a cover of $I$, with $\ell T=p/10$,
+\[
+ \int_I|c|^2\le50\Lambda_p^2d\,(1+2\ell T)\Big(\frac{(p/20)^p}{p!}\Big)^2\int_{\mathbb R}|c|^2
+ +18\Lambda_p^2\,\frac{\ell TN^2}{M_0}\,b^2 ,
+\]
+and since $N^2/M_0\le CT\Lambda_pn^{5.5w+18}$ this gives, for large $n$,
+\begin{equation}\label{eq:little}
+ \int_I|c|^2\le N^{-16}\int_{\mathbb R}|c|^2+Tn^{5.5w+20}\,b^2 .
+\end{equation}
+
+\begin{proof}[Proof of \eqref{eq:positive}]
+Fix $x$, let $s_x=\norm{S_+(x)}$ and $\zeta=\norm{f_Q(x)}^2$. Expanding $f=f_L+f_Q$ and using
+$|\sigma_x|\le CT$ and the Cauchy--Schwarz inequality for the cross terms,
+\[
+ \frac1N\sum_{m,n}\sigma_x|f_{mn}|^2\ge\tfrac12|c_1|^2+c^\dagger\big(S-2vv^\dagger\big)c
+ -2\big((2|c_1|^2+2s_x|c|^2)\,CT\zeta\big)^{1/2}-CT\zeta ,
+\]
+by \eqref{eq:blocks}. By \Cref{lem:size,lem:positive}, outside $I$ one has $S-2vv^\dagger\ge\lambda$ and
+$s_x\le Cn^{w+2}\lambda$ with $\lambda=\lambda(x)\ge1/2N$, and in $I$ one has $s_x\le Cn^{w+2}$. Hence the right
+side is at least $\frac14|c_1|^2+\frac1{4N}|c|^2-Cn^{w+2}T\zeta$ outside $I$, and at least
+$\frac14|c_1|^2-Cn^{w+2}\big(|c|^2+T\zeta\big)$ in $I$. Integrate, using $\int\zeta=2\pi b^2$,
+\Cref{lem:symbol} and \eqref{eq:little}:
+\[
+ I_\mu(K)\ge\frac1{16\pi N}\int_{\mathbb R}\big(|c_1|^2+|c|^2\big)
+ +\big(\mu-Tn^{6.5w+23}\big)b^2 .
+\]
+By Parseval's identity $\int(|c_1|^2+|c|^2)=(2\pi+o(1))\,a^2$, and $\mu\ge Tn^B$ with $B=9w+24$. So
+$I_\mu(K)>0$ unless $a=b=0$.
+\end{proof}
+
+\paragraph{The upper bound.}
+Now let $T=N^2n^7$. It is enough to find $K\in\mathcal K_T$ with $q_T(K)<0$: such a $K$ is an admissible
+perturbation on which $I_\mu=q_T$ for every $\mu$, so $\Ts(\mu)\le T$ for every $\mu$. The idea is to put $K$
+at a frequency just beside one difference of eigenvalues that has no other difference near it, and then to
+correct it so that it satisfies the endpoint conditions exactly.
+
+Call the ordered pairs $s=(m,n')$ with $m\ne n'$ samples, and write \phantomsection\label{a:ws}$\omega_s=E_m-E_{n'}$ and
+$a_s=a_{mn'}$. Put $\Delta=N^{-2}n^{-3}$ and $\delta=N^{-2}n^{-5}$.
+
+\begin{lemma}\label{lem:isolated}
+With probability tending to one there is a sample $s_0$ with $\omega_0=\omega_{s_0}\in[1,2]$ such that no
+other sample is within $\Delta$ of $\omega_0$, such that $\sum_{s\ne s_0}|\omega_s-\omega_0|^{-1}\le N^2n^2$,
+and such that $|a_{s_0}|^2\ge d/2N$.
+\end{lemma}
+\begin{proof}
+There are at least $cN^2$ samples with $\omega_s\in[1,2]$. We show that each property fails for $o(N^2)$
+of them. Since $\rho_1\le CN$ and $\rho_4\le\rho_2\rho_2$, the expected number of couples of samples
+$(s,s')$ with four distinct indices, $\omega_s\in[1,2]$ and $|\omega_s-\omega_{s'}|<\Delta$ is at most
+$CN^4\Delta$. A couple with a common index would need either a gap smaller than $\Delta$, which does not
+happen, or three eigenvalues with $|E_a-2E_b+E_c|<\Delta$, and the expected number of those is at most
+$CN^3\Delta$. In the same way the expected value of $\sum|\omega_s-\omega_{s'}|^{-1}$, over couples with
+$\omega_s\in[1,2]$ and $|\omega_s-\omega_{s'}|\ge\Delta$, is at most $CN^4\log(1/\Delta)$. Markov's inequality
+gives the first two properties. For the third, given $\psi_m$ the number $|a_s|^2$ is a quadratic form of
+rank $d-1$ in $\psi_{n'}$, with eigenvalues near one. Its mean is $(1+o(1))(d-1)/N$ and its variance is
+$O(d/N^2)$, so Chebyshev's inequality applies.
+\end{proof}
+
+\paragraph{The wave packet.}
+Let $p=10n$, $\operatorname{sinc}z=z^{-1}\sin z$, $x_0=\omega_0-\delta$, $e=a_{s_0}/|a_{s_0}|$ and
+$g(x)=\kappa\operatorname{sinc}^p\big(T(x-x_0)/4p\big)$ with $\int|g|^2=1$. Then $\kappa^2\le CT$, the Fourier
+transform of $|g|^2$ is supported in $[-T/2,T/2]$, and $|g(x)|^2\le CT\,(4p/T|x-x_0|)^{2p}$. Therefore
+\[
+ \int|g(x)|^2\sigma_x(\omega)\,dx=1+\omega\,\mathrm{p.v.}\!\int\frac{|g(x)|^2}{x-\omega}dx .
+\]
+Since $|g|^2$ is even about $x_0$ and concentrated within a distance of order $p/T$ of it, and since
+$T\delta=n^2$ is much larger than $p$, the last integral is $(1+o(1))/(x_0-\omega)$ uniformly for
+$|\omega-x_0|\ge\delta$. So the sample $s_0$ contributes at most $-1/2\delta$ times $|a_{s_0}|^2/N$, and
+every other sample at most $(1+12/|\omega_s-\omega_0|)\,|a_s|^2/N$, where $|a_s|^2\le Cnd/N$. The diagonal
+terms and the constants $1$ add at most $2$. By \Cref{lem:isolated}
+\begin{equation}\label{eq:negative}
+ \int|g|^2\,e^\dagger S(x)e\,dx\ \le\ 2-\frac{dn^5}4+Cdn^3\ \le\ -\frac{dn^5}8 .
+\end{equation}
+
+\paragraph{The correction.}
+The endpoint conditions hold if $a_s^\dagger c(\omega_s)=0$ for every sample and $c(0)=0$. List these as
+conditions $\hat a_i^\dagger c(y_i)=0$: one for each sample, with $y_i=\omega_s$ and $\hat a_i=a_s/|a_s|$,
+and $d-1$ at the point $0$, with the basis vectors for $\hat a_i$. Let
+$\varphi(z)=\operatorname{sinc}^{2p}(Tz/8p)$, a positive definite function with Fourier transform supported in
+$[-T/4,T/4]$, with $\varphi(0)=1$ and $|\varphi(z)|\le(8p/T|z|)^{2p}$. Look for
+$\tilde c(x)=\sum_i\beta_i\varphi(x-y_i)\hat a_i$ with $c=ge-\tilde c$ satisfying the conditions. This is the
+linear system $\mathsf G\beta=b$, where $\mathsf G_{ij}=\varphi(y_i-y_j)\,\hat a_i^\dagger\hat a_j$ and
+$b_i=g(y_i)\,\hat a_i^\dagger e$.
+
+\begin{lemma}\label{lem:gram}
+With probability tending to one $\mathsf G\ge N^{-3}/2$.
+\end{lemma}
+\begin{proof}
+Join two conditions when their points are within $100p/T$, and let $k=\lceil n/\log n\rceil$, with
+the natural logarithm. Samples in an interval of length $200kp/T$ cannot share their first index, or
+their second, because gaps are much larger. Read as edges from $m$ to $n'$ they therefore form disjoint
+paths and cycles, and there are no cycles, since the differences around a cycle add up to zero while here
+they are all close to one number that is not small. So among $k$ of them there are $k/2$ with no common
+index. By Fischer's inequality the chance that the interval holds $k$ samples is at most
+$(CN^2kp/T)^{k/2}/(k/2)!\le n^{-2k}$, and a union over the $N^{2+o(1)}$ intervals of a net shows that
+every cluster of joined conditions has fewer than $k$ members. The cluster at $0$ contains no sample and
+its block of $\mathsf G$ is the identity.
+
+The other clusters depend on the eigenvalues only, so we may fix them and use that the eigenvectors are
+Haar distributed. In one cluster take the samples along the paths, so that each brings a new eigenvector
+$\psi_{n'}$. The entries of $a_s$ are $\bra{\psi_{n'}}O_j\ket{\psi_m}$, and the vectors $O_j\psi_m$ are
+orthonormal up to $o(1)$. So the distance of $a_s$ from the span of the earlier vectors of the cluster is at
+least a constant times the length of the projection of $\psi_{n'}$ on a space of dimension at least $d/2$,
+orthogonal to the eigenvectors already used. That length is smaller than $\sqrt{\varepsilon d/N}$ with
+probability at most $(C\varepsilon)^{d/2}$. As $d>3n$, for a small constant $\varepsilon$ this never happens
+for any sample, except on an event of small probability. Hence the Gram determinant of the unit vectors
+$\hat a_i$ of a cluster is at least $(\varepsilon/Cn)^k\ge e^{-2n}$, and their Gram matrix $\mathsf B$ is at
+least $e^{-2n-1}\ge N^{-3}$. The block of $\mathsf G$ is the entrywise product of $\mathsf B$ with the
+positive matrix $(\varphi(y_i-y_j))$, which has ones on the diagonal, so by Schur's product theorem it is at
+least $N^{-3}$ too. Entries between different clusters are at most $(8/100)^{2p}$, too small to matter.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound in \Cref{thm:square}]
+Every $y_i$ is at distance at least $\delta$ from $x_0$, so $|b|$ is at most $e^{-5n\log n}$ for large $n$,
+and \Cref{lem:gram} gives $\norm{\tilde c}_{L^2}\le e^{-4n\log n}$. Let $K$ be the function with
+$f(x)=e^{ixT/2}\big(g(x)e-\tilde c(x)\big)\cdot(O_2,\dots,O_d)$, that is $c_1=0$ and $c=ge-\tilde c$ up to
+the phase. It is not zero, it is supported in $[T/4,3T/4]$, and it lies in $\mathcal K_T$. By
+\Cref{lem:symbol}, $\norm{S(x)}\le CT$ and \eqref{eq:negative},
+\[
+ 2\pi q_T(K)\le-\frac{dn^5}8+CT\big(2\norm{\tilde c}+\norm{\tilde c}^2\big)<0 .\qedhere
+\]
+\end{proof}
+
+\paragraph{Spectra without level repulsion.}
+Random matrix eigenvalues repel each other. The bounds above do not need this once the penalty is past the
+Heisenberg time.
+
+\begin{theorem}\label{thm:poisson}
+Let $H$ be the traceless part of $U\operatorname{diag}(E_1,\dots,E_N)U^\dagger$, where $U$ is Haar distributed
+on $U(N)$ and the $E_m$ are independent with the semicircle law, and let $L$ be spanned by $H$ and the Pauli strings of weight at
+most $w$. There is a constant $C_0$ such that with probability tending to one $\Ts(\mu)\le4^nn^7$ for every
+$\mu>0$, and
+\[
+ n^{-C_0}\min(\mu,4^n)\ \le\ \Ts(\mu)\ \le\ n^{C_0}\min(\mu,4^n)\qquad\text{for every }\mu\ge2^nn^{C_0}.
+\]
+\end{theorem}
+\begin{proof}
+The traceless part of $U\operatorname{diag}(E)U^\dagger$ has the same eigenvalue differences, and everything
+below depends only on these, so we work with $U\operatorname{diag}(E)U^\dagger$ itself.
+We follow the proof of \Cref{thm:square}; the eigenvectors are as before, and only the facts about
+eigenvalues change. Take $x_1=n^{-w-4}/N$. With probability tending to one every interval of length $1/N$
+holds at most $n$ eigenvalues, every gap is at least $1/nN^2$, the distribution function of the eigenvalues
+is within $n/\sqrt N$ of the semicircle one, at most $Nn^{-w-3}$ pairs have $|\omega_{mn}|\le4x_1$, and
+\[
+ \sum_{|\omega_{mn}|\ge4x_1}\omega_{mn}^{-2}\le\frac{nN^2}{x_1},\qquad
+ \sum_{|\omega_{mn}|\ge4x_1}|\omega_{mn}|^{-1}\le n^2N^2 .
+\]
+For a window of half-width $1/T_0$ let \phantomsection\label{a:muW}$\mu_W$ be the expected number of pairs in it, at most $Cn^B$, and at
+most $Cn^B\gamma^2$ near $\pm4$. Each eigenvalue belongs to at most $2n$ pairs of the window, so among $4nk$
+pairs there are $k$ without common eigenvalues, and by independence the expected number of such sets of $k$
+pairs is at most $\mu_W^k/k!$. Hence every window holds at most $Cn^{B+1}$ pairs, and at most
+$C\max(n^{B+1}\gamma^2,n^3)$ near $\pm4$.
+
+With these facts \Cref{lem:size} holds with $Cn^{w+3}$ in place of $Cn^{w+2}$, and near zero with the same
+$Cn/N$: the pairs with $|\omega_{mn}|<4x_1$ now have a sum of $|\sigma_x|$ of at most $CNn^{-w-2}$. The
+matrix $R$ still has norm at most $1$, since its entries have variance at most $n^{w+6}/N$. The pairs
+with $|\omega_{mn}-x|\le2\gamma$, $|x|\ge4-\gamma$, number at most $CnN^2\gamma^3$ by the window bound, so
+\Cref{lem:positive} follows as before. In \Cref{lem:pairs} take $y$ among the first $N/2$ eigenvalues and $z$
+among the others. Numbers of independent points in disjoint sets are negatively associated \cite{JDP83},
+and an increasing event is a limit of increasing events determined by the counts in the cells of finer and
+finer subdivisions, so the Chernoff bound applies to the $Y_k$ as for a determinantal process.
+Also $\mathbb EX_k\ge cNr\gamma$, and the second moment obeys the same bound. The rest of the proof of
+\eqref{eq:positive} is unchanged, and the extra power of $n$ is absorbed by $B$. Together with
+\Cref{thm:eigen} this gives the two-sided bound.
+
+For $\Ts(\mu)\le4^nn^7$, the estimates of \Cref{lem:isolated} are first moments and use only
+$\rho_k\le(CN)^k$ and the absence of gaps below $\Delta$. In \Cref{lem:gram} the gaps, at least $1/nN^2$,
+are still far larger than the clusters, and independence takes the place of Fischer's inequality.
+\end{proof}
+
+The eigenvalues in \Cref{thm:poisson} have the level statistics usually found in integrable systems, while
+the eigenvectors are as random as they can be. So beyond the Heisenberg time it is the eigenvectors that
+decide where the conjugate points are, in line with the role given to them in \cite{BDKP19}. The theorem
+says nothing about integrable systems, whose eigenvectors are far from random. Nor does it cover penalties
+below $2^n$, where the proof of \Cref{thm:exact} needs the eigenvalues much closer to their limit
+distribution than independent ones are.
+
+\section{Numerics}\label{sec:numerics}
+
+All computations are exact diagonalisation in small systems, in floating point. Unless a caption says
+otherwise, the easy space is spanned by $H$ together with the single-qubit Pauli matrices for the GUE
+samples, and with the Pauli strings on one site or two neighbouring sites for the chains. The GUE
+samples are $H=(A+A^\dagger)/\sqrt{8N}$ made traceless, where the entries of $A$ are $x+iy$ with
+independent standard Gaussian $x$ and $y$, so that the spectrum fills about $[-\sqrt2,\sqrt2]$; in
+\Cref{fig:f10_sff,fig:f18_lambda_min,fig:f19_certified} this matrix is multiplied by $2$. A Jacobi
+field with $\Phi(0)=0$ satisfies $GK=e^{-i\ad s}(m+i\ad\Phi)$ with a constant $m$. In terms of
+$\tilde\Phi(s)=-e^{i\ad s}\Phi(-s)$ this is the linear equation
+$\tilde\Phi'=i\frac{\mu}{1+\mu}Q\ad\tilde\Phi+G^{-1}e^{i\ad s}m$, so that $\tilde\Phi(T)=M(T)m$ with an explicit matrix
+$M(T)$. The matrix which gives $\Phi(T)$ is $M(T)$ multiplied on both sides by invertible matrices,
+so conjugate times are the zeros of the smallest singular value of $M(T)$. As an independent check we assembled the form \eqref{eq:I} in a basis of sines: for a
+GUE sample on three qubits at $\mu=4$, where the Jacobi equation gives $\Ts=9.047$, its smallest
+eigenvalue is positive at $0.95\,\Ts$ and negative at $1.05\,\Ts$.
+
+The limit of \Cref{thm:exact} is approached slowly. Measured against the bound of \Cref{thm:eigen}, the
+quotient, which does not change when $H$ is rescaled,
+$\Ts(\mu)\Lambda/2\pi(1+\mu)$ at $\mu=1,2,4$ is $0.83$, $0.73$, $0.60$ on three qubits and $0.95$, $0.90$,
+$0.83$ on four. It rises with the size, as it must, but two sizes do not test the limit.
+
+\Cref{fig:f12_sigma_gue} shows how conjugate times are located. The dependence on the penalty is in
+\Cref{fig:f13_tstar_n3,fig:f14_bounds,fig:f15_tstar_n4}; eigen-operators of $\ad$, which give the
+upper bound, are compared in \Cref{fig:f16_eigenops,fig:f17_easyweight}; and \Cref{fig:f21_jacobi,fig:f22_shortcut}
+show a Jacobi field and the shorter path it produces.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.82\textwidth]{f12_sigma_gue}
+\caption{Smallest singular value of $M(T)G/T$ for a GUE Hamiltonian on three qubits
+at three penalties.}
+\label{fig:f12_sigma_gue}
+\end{figure}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.82\textwidth]{f13_tstar_n3}
+\caption{First conjugate time against penalty on three qubits: GUE, mixed-field chain
+and transverse-field chain. The GUE value keeps rising with $\mu$ and then levels off.}
+\label{fig:f13_tstar_n3}
+\end{figure}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.82\textwidth]{f14_bounds}
+\caption{The same data between the two bounds of \Cref{thm:eigen}.}
+\label{fig:f14_bounds}
+\end{figure}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.82\textwidth]{f15_tstar_n4}
+\caption{First conjugate times on four qubits for the two chains.}
+\label{fig:f15_tstar_n4}
+\end{figure}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.82\textwidth]{f16_eigenops}
+\caption{Frequency and easy weight of the eigen-operators $|m\rangle\langle n|$ of
+$\ad$ on five qubits. An eigen-operator with large frequency and large easy weight gives an early
+conjugate point by \Cref{thm:eigen}.}
+\label{fig:f16_eigenops}
+\end{figure}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.82\textwidth]{f17_easyweight}
+\caption{Distribution of the easy weight of these eigen-operators.}
+\label{fig:f17_easyweight}
+\end{figure}
+
+The GUE samples are drawn with the seeds 1, 2 and 3 of the accompanying code; the chains have
+nearest-neighbour coupling $1$ and transverse and longitudinal fields $(0.905,0.809)$ (mixed) and
+$(1,0)$ (transverse); the third chain in
+\Cref{fig:f20_chains} has a longitudinal field and no coupling.
+For \Cref{prop:certificate} we discretise $q_T$ on piecewise constant functions and compute the
+smallest eigenvalue. Positivity of the discretisation is numerical evidence, not a proof for the
+continuum. In \Cref{fig:f18_lambda_min,fig:f19_certified} the easy space is spanned by $H$ and six
+single-qubit Pauli matrices; \Cref{fig:f20_chains} treats chains.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.82\textwidth]{f18_lambda_min}
+\caption{Smallest eigenvalue of the discretised $q_T$ against $T$ for GUE on four to
+seven qubits.}
+\label{fig:f18_lambda_min}
+\end{figure}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.78\textwidth]{f19_certified}
+\caption{Largest $T$ at which the discretised $q_T$ is positive, GUE, three samples
+for each number of qubits; open triangles mean it was still positive at the largest $T$ tried. In
+this range it grows faster with $n$ than the guarantee $2^{n/4}$ of \Cref{cor:gue}.}
+\label{fig:f19_certified}
+\end{figure}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.82\textwidth]{f20_chains}
+\caption{The same computation for chains of eight spins with two-site easy operators, in
+two momentum sectors; the first chain is a longitudinal field with no coupling. The time stays below one for the chaotic chain as for the integrable one. The
+criterion drops the endpoint condition of \eqref{eq:K}, so this says nothing about where the conjugate
+points of a chain are.}
+\label{fig:f20_chains}
+\end{figure}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.82\textwidth]{f21_jacobi}
+\caption{Easy and hard parts of the drive $K(s)$ of a Jacobi field at the first conjugate
+point, GUE on three qubits, $\mu=4$.}
+\label{fig:f21_jacobi}
+\end{figure}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.82\textwidth]{f22_shortcut}
+\caption{Energy of the path $e^{-iHs}e^{-i\varepsilon\Phi(s)}$, minus that of $e^{-iHs}$, along the
+lowest direction of the index form restricted to eight sine modes: at $0.85\,\Ts$ the energy goes
+up, at $1.25\,\Ts$ the perturbed path is cheaper.}
+\label{fig:f22_shortcut}
+\end{figure}
+
+\FloatBarrier
+\subsection{Measuring it}
+
+The hypotheses of \Cref{prop:certificate,thm:criterion} are statements about correlation functions of
+easy observables at infinite temperature. These can be measured on present devices. Prepare a random
+product state $\psi$ (each qubit in a Haar-random pure state), evolve for time $\tau$ under $H$,
+measure $a$ (\Cref{fig:f23_protocol}), and multiply by the value $\ip{\psi}{b\,\psi}$, which is computed from the preparation.
+For a Pauli string $b$ of weight $w$, and any $a$, the average of
+$\ip{\psi}{a(\tau)\psi}\ip{\psi}{b\,\psi}$ over such states is exactly $3^{-w}\ip{b}{a(\tau)}$, with
+$a(\tau)=e^{i\ad\tau}a$. From $C(\tau)$ on $[0,T]$ one forms the matrix of $q_T$ and reads off whether
+it is positive; \Cref{fig:f24_shots,fig:f25_shots_certificate} simulate both steps. In the other direction, a conjugate point is a concrete control pulse. For
+$T>\Ts(\mu)$ there is a drive $K$ satisfying \eqref{eq:K} with $I_\mu(K)<0$, and for small
+$\varepsilon$ the Hamiltonian $H+\varepsilon K(s)-\frac i2\varepsilon^2e^{-i\ad s}[\Phi(s),\Phi'(s)]
++O(\varepsilon^3)$ of the path $e^{-iHs}e^{-i\varepsilon\Phi(s)}$ reaches $e^{-iHT}$ exactly, with
+less energy than $H$ alone.
+
+For large penalty (\Cref{sec:exact}) less is needed. If the easy observables share one autocorrelation
+function $C(\tau)$, then $\theta(x)$ in \eqref{eq:tstar} is the size of the phase of
+$-ix\int_0^\infty e^{ix\tau}C(\tau)\,d\tau$, a linear-response function at frequency $x$, and the
+criterion \eqref{eq:criterion} can be checked from that phase.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.98\textwidth]{f23_protocol}
+\caption{Protocol: random product states, evolution, local measurement, correlation
+matrix, positivity test.}
+\label{fig:f23_protocol}
+\end{figure}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.82\textwidth]{f24_shots}
+\caption{Simulated experiment on eight spins, mixed-field chain: the autocorrelation of
+$Z$ at momentum $\pi$ estimated from 2000 random product states at each time, one measurement each
+(shot noise modelled as Gaussian with the quantum variance). Bars show the spread over six
+repetitions.}
+\label{fig:f24_shots}
+\end{figure}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.82\textwidth]{f25_shots_certificate}
+\caption{The smallest eigenvalue of the discretised $q_T$ computed from the
+exact correlations (line) and from the simulated data (points, with the spread over repetitions).}
+\label{fig:f25_shots_certificate}
+\end{figure}
+
+\FloatBarrier
+\paragraph{The limit of large penalty.}
+\Cref{prop:limit} can be evaluated with no penalty in the computation. Write
+$K(s)=T^{-1/2}\sum_ka_ke^{i\kappa_ks}$ with $a_k\in L_{\mathbb C}$ and $\kappa_k=2\pi k/T$, and suppose that
+$e^{i\omega T}\ne1$ for the nonzero frequencies $\omega$ of $D$. Then $K$ belongs to $\mathcal K_T$ exactly
+when $\sum_k\bra ma_k\ket n/(\omega_{mn}+\kappa_k)=0$ for all $m\ne n$, where $\omega_{mn}=E_m-E_n$, and
+$\bra ma_0\ket m=0$ for all $m$. In that case $\Phi$ is a series in the same modes, and integrating mode by
+mode gives
+\begin{equation}\label{eq:modes}
+ q_T(K)=\sum_k\ip{a_k}{M(\kappa_k)a_k},\qquad M(\kappa)=\sum_\omega\frac{\kappa}{\kappa+\omega}\,P\Pi_\omega P,
+\end{equation}
+the factor being one for $\kappa=\omega=0$. Here $M$ is the finite-size form of the function of
+\Cref{thm:symbol}. We keep the frequencies $|\kappa_k|\le\Omega$, which restricts the form to a subspace
+of $\mathcal K_T$. A negative smallest eigenvalue therefore shows, up to rounding, that $T$ is above the
+limit, and a positive one is numerical evidence that it is below. \Cref{tab:limit} lists the brackets
+obtained by bisection, with $\Omega=20$ on three qubits, $9$ on four and $4$ on five.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{cccccc}
+qubits & seed & $d=\dim L$ & $\Lambda$ & $\lim_{\mu\to\infty}\Ts(\mu)$ & $2\pi N(N-1)/d\Lambda$\\
+\hline
+3 & 1 & 10 & 2.07 & 18.5--19.0 & 17.0 \\
+3 & 2 & 10 & 2.11 & 17.9--18.2 & 16.7 \\
+4 & 1 & 13 & 2.23 & 52.8--54.4 & 52.1 \\
+4 & 2 & 13 & 2.58 & 46.2--47.9 & 44.9 \\
+4 & 3 & 13 & 2.31 & 50.0--51.2 & 50.2 \\
+5 & 1 & 16 & 2.58 & 140--165 & 150.7 \\
+\end{tabular}
+\caption{The first conjugate time in the limit of large penalty for GUE samples, computed from
+\eqref{eq:modes}, against a count of modes and conditions.}
+\label{tab:limit}
+\end{table}
+
+The values are close to $2\pi N(N-1)/(d\Lambda)$. At this length the $d$ components of $K$ have $2N(N-1)$
+Fourier modes of frequency at most $\Lambda$, twice the number of conditions in the definition of
+$\mathcal K_T$. \Cref{thm:square} proves that the order is $4^n$ up to powers of $n$, far beyond the Heisenberg time.
+
+\section{Open problems}
+
+\begin{enumerate}
+\item \emph{Local chains.} Does a chaotic nearest-neighbour chain whose only local conserved quantity
+is its energy have conjugate points at times of order one, however large the penalty and the system?
+\Cref{ex:field} shows that one more local charge, in a field, is enough to produce them. The proof of \Cref{thm:haar} does not apply: it
+uses concentration over Haar eigenvectors to make every easy correlation function equal to the form
+factor up to $1/N$, and nothing of the kind is known for a fixed local chain.
+\item \emph{Other systems.} \Cref{thm:symbol} turns a property of the spectral density of the easy
+operators, \eqref{eq:criterion}, into a first conjugate time of order $\mu$. For which Hamiltonians
+without random eigenvectors can the finite-size step be carried out, that is, the correlation
+functions be controlled up to times of order $\mu$?
+\item \emph{The saturation value.} \Cref{thm:square} loses powers of $n$ on both sides. Is $\Ts(\mu)$ equal to
+$(1+o(1))\frac\pi2(1+\mu)$ beyond $\mu=2^n/n^{w+1}$, where \Cref{thm:exact} ends? Is
+$\lim_{\mu\to\infty}\Ts(\mu)$ equal to $(1+o(1))\,2\pi4^n/(d\Lambda)$ for GUE, as \Cref{tab:limit}
+suggests?
+\item \emph{Global minimality.} By \Cref{prop:global} and gate synthesis the straight path is shortest up
+to the time $2\pi/\Lambda$ and is not shortest after a time of order $\min(\sqrt{1+\mu},4^n)$.
+\Cref{prop:charge} shortens this to a time independent of $\mu$ when there is an easy conserved
+quantity to which it applies. Without one, does the path, for large $n$, stay shortest for a time which
+grows with $\mu$ while $\mu$ is much smaller than $16^n$? The bound $d_\mu\ge d_0$ gives nothing beyond
+$2\pi/\Lambda$, and the second variation cannot exclude a shorter path far from the straight one.
+\item \emph{The cost of the test.} \Cref{thm:criterion} needs the easy correlation functions up to
+time $T$. How many preparations and measurements certify $q_T>0$? Each sample of the estimator of
+\Cref{sec:numerics} is bounded for Pauli strings of bounded weight, but the margin $\beta(T)/4$
+shrinks as $T$ grows, and we have not determined how the number of samples grows with $T$.
+\end{enumerate}
+
+\section*{Code and data availability}
+The code that produces every figure, and the data behind them, are available at
+\url{https://github.com/yspennstate/how-long-is-exp-iht-the-shortest-path}.
+Math Brain, a shared research memory, is described at \url{https://github.com/yspennstate/math-brain-public},
+and its research atlas is at \url{https://yspennstate.github.io/math-brain/}.
+
+\section*{Acknowledgments}
+This paper is part of a research program on which AI agents, OpenAI Codex and Claude (Anthropic), work.
+They are connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory in which agents record
+claims, proofs, failed attempts and methods, described in~\cite{MathBrainPaper}, and they work inside the Brain
+framework~\cite{BrainFramework}.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the
+European Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also
+supported by Convex Nexus Capital, by the Israel Science Foundation (grant 4101/25), and by Axia through the
+BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education
+credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+
+\clearpage
+\begingroup\Large
+\section*{Declaration of generative AI and AI-assisted technologies}
+\endgroup
+This paper is part of a broader research project on AI proving mathematical problems. An agent running
+Claude Sonnet 5.6 (Anthropic), working through Math Brain~\cite{MathBrainRepo,MathBrainPaper} on the
+Brain framework~\cite{BrainFramework}, produced the statements, proofs, computations, figures and text
+of this paper under the author's direction. An agent running Claude Sonnet 5.5
+set the title, edited the abstract, the introduction, Sections 6, 7 and 8 and the caption of
+Figure~\ref{fig:f20_chains}, and drafted the table of~notation. The author set the research direction. The author takes full responsibility for the content.
+
+\appendix
+\section{Proofs}\label{sec:proofs}
+
+\begin{proof}[Proof of \Cref{thm:criterion}]
+By \Cref{prop:certificate} it is enough to show $q_T\ge\beta(T)/4$. Replace $C$ by $C_\infty$ in
+$q_T$. A Fourier transform, as in \Cref{lem:fourier} but now with principal values because $K$ need
+not satisfy \eqref{eq:K}, turns the result into $\int\ip{\hat K}{M\hat K}\,d\xi/2\pi$ with
+\[
+ M(\xi)=\mathrm{p.v.}\!\int\frac{\xi}{\xi+\omega}\,d\nu(\omega)
+ =\lambda_0+\int\frac{\xi}{2a}\log\Big|\frac{\xi+a}{\xi-a}\Big|\,d\lambda(a).
+\]
+For $x>0$ one has $\frac x2\log|\frac{x+1}{x-1}|\ge\min(1,x^2)$, so $M(\xi)\ge\lambda_0+\int\min(1,
+\xi^2/a^2)\,d\lambda(a)\ge0$. Since $K$ lives on an interval of length $T$, $\norm{\hat K(\xi)}^2\le
+T\int\norm{K}^2$, so at most half of the mass of $\hat K$ lies in $|\xi|<\pi/2T$. Therefore the
+integral is at least $\frac{\beta(T)}2\norm{K}_{L^2}^2$. By Young's inequality the replacement of $C$
+by $C_\infty$ costs at most $\varepsilon(T)\norm{K}_{L^2}^2$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:haar}]
+Let $h=H/\norm H$; the norm $\norm H=(N^{-1}\sum E_k^2)^{1/2}$ does not depend on $V$ and is bounded
+below when $\eta$ is small. Since $h$ is invariant under $e^{i\ad\tau}$, $C(\tau)$ is block diagonal:
+$1$ on the line of $h$ and some $C_0(\tau)$ on its orthogonal complement in $L_{\mathbb C}$. Let
+\phantomsection\label{a:cinf}$c_\infty(\tau)=|\hat\rho(\tau)|^2$. It is the correlation family of the scalar measure
+$\rho\ast\check\rho$, the law of the difference of two independent samples of $\rho$. That law is
+log-concave and symmetric, hence unimodal \cite{DJ}, and it is supported in $[-2R,2R]$. Take for
+$C_\infty$ the family equal to $1$ on the line of $h$ and $c_\infty$ on its complement. It is unimodal,
+and $\beta(T)\ge\min(1,\pi^2/16R^2T^2)$.
+
+It remains to bound $\varepsilon(T)$. By \eqref{eq:sff} and the dual description of the
+Wasserstein-1 distance, $|c'(\tau)-c_\infty'(\tau)|\le C(1+\tau)\eta+CN^{-2}$. Let
+\phantomsection\label{a:Bjk}$B_{jk}(\tau)=\ip{O_j}{e^{i\ad\tau}O_k}$. As functions of $V$, both $B_{jk}(\tau)$ and
+$B_{jk}'(\tau)$ are Lipschitz in the Hilbert--Schmidt norm with constant $C/\sqrt N$, and
+$\mathbb E B_{jk}'=c'(\tau)\delta_{jk}$. Concentration of measure on the unitary group
+\cite[Theorem 5.17]{Meckes} gives deviations of size $C\sqrt s/N$ with probability $1-4e^{-s}$. The
+numbers $v_j=\ip{h}{O_j}$ have mean zero, since $H$ and $O_j$ are traceless, and obey the same bound. A union bound over the indices and
+over a mesh of times with spacing $1/N$ in $[0,T]$ gives, with probability $1-e^{-n}$, for all
+$\tau\le T$,
+\[
+ \max_{j,k}|B_{jk}'(\tau)-c'(\tau)\delta_{jk}|\le \frac{C\sqrt{n+\log T}}{N},\qquad
+ \max_j|v_j|\le\frac{C\sqrt{n+\log T}}{N}.
+\]
+The vectors $O_j-v_jh$ span the complement of $h$; their Gram matrix is $W=1-vv^\dagger$, and in the
+orthonormal basis obtained from them $C_0=W^{-1/2}(B-vv^\dagger)W^{-1/2}$. Since $\norm{B'}\le2R$,
+this gives $\norm{C_0'(\tau)-c'(\tau)}\le Cd\sqrt{n+\log T}/N$. Integrating,
+\[
+ \varepsilon(T)\le C\Big(\frac{Td\sqrt{n+\log T}}{N}+(T+T^2)\eta+\frac{T}{N^2}\Big),
+\]
+which is at most $\frac12(1+2RT)^{-2}$ under the two conditions once $c$ is small. By Plancherel's theorem
+$\int_{\R}c_\infty=2\pi\int\rho^2$, which is finite. So \Cref{thm:sharp} applies with $\mathcal Z$ the line of
+$H$ and $\Lambda=2R$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{cor:gue}]
+The eigenvectors are Haar distributed and independent of the eigenvalues, and $\norm{H}_{\rm op}\le3$
+with probability tending to one. For the Wasserstein distance to the semicircle law,
+$\eta$ is at most the Wasserstein-2 distance, whose mean square is at most $C\log N/N^2$ \cite{Dallaporta}, and removing the trace moves the eigenvalues by
+$O(1/N)$ in mean square. By Markov's inequality $\eta\le n^4/N$ with probability tending to one.
+Now apply \Cref{thm:haar} with $d$ of order $n^w$; its conditions hold for all $T\le c'2^{n/4}/n$.
+Taking $T=\mu/C$, with $C\ge1/c'$ large enough, gives the lower bound when $\mu$ is large and at most
+$2^{n/4}/n$, and \Cref{thm:bandwidth} gives it for bounded $\mu$. The upper bound is \Cref{thm:eigen}.
+\end{proof}
+
+\begin{thebibliography}{99}
+\bibitem{AaronsonSusskind} S. Aaronson, The complexity of quantum states and transformations: from
+quantum money to black holes, arXiv:1607.05256.
+
+\bibitem{AskeyWainger} R. Askey and S. Wainger, \emph{Mean convergence of expansions in Laguerre and
+Hermite series}, Amer. J. Math. \textbf{87} (1965), 695--708.
+
+\bibitem{BDKP19} V. Balasubramanian, M. DeCross, A. Kar, O. Parrikar, Quantum complexity of time
+evolution with chaotic Hamiltonians, JHEP 2020, 134; arXiv:1905.05765.
+
+\bibitem{BDKLP21} V. Balasubramanian, M. DeCross, A. Kar, Y. Li, O. Parrikar, Complexity growth in
+integrable and chaotic models, JHEP 2021, 11; arXiv:2101.02209.
+
+\bibitem{BrownSusskind18} A. Brown, L. Susskind, Second law of quantum complexity, Phys. Rev. D 97
+(2018) 086015; arXiv:1701.01107.
+
+\bibitem{CDEHP22} B. Craps, M. De Clerck, O. Evnin, P. Hacker, M. Pavlov, Bounds on quantum
+evolution complexity via lattice cryptography, SciPost Phys. 13 (2022) 090; arXiv:2202.13924.
+
+\bibitem{CDEH24} B. Craps, M. De Clerck, O. Evnin, P. Hacker, Integrability and complexity in quantum
+spin chains, SciPost Phys. 16 (2024) 041; arXiv:2305.00037.
+
+\bibitem{ChenHaah24}C.-F. Chen, J. Haah, J. Haferkamp, Y. Liu, T. Metger, X. Tan, Incompressibility
+and spectral gaps of random circuits, arXiv:2406.07478.
+
+\bibitem{Dallaporta} S. Dallaporta, Eigenvalue variance bounds for Wigner and covariance random
+matrices, Random Matrices Theory Appl. 1 (2012) 1250007.
+
+\bibitem{DKMVZ} P. Deift, T. Kriecherbauer, K. T-R McLaughlin, S. Venakides and X. Zhou, \emph{Strong asymptotics of
+orthogonal polynomials with respect to exponential weights}, Comm. Pure Appl. Math. \textbf{52} (1999),
+1491--1552.
+
+\bibitem{DJ} S. Dharmadhikari, K. Joag-dev, Unimodality, convexity, and applications, Academic Press,
+1988.
+
+\bibitem{doCarmo} M. P. do Carmo, Riemannian geometry, Birkh\"auser, 1992, chapters 5 and 11.
+
+\bibitem{DubhashiRanjan} D. Dubhashi and D. Ranjan, \emph{Balls and bins: a study in negative dependence}, Random Structures
+Algorithms \textbf{13} (1998), 99--124.
+
+\bibitem{Ghosh} S. Ghosh, \emph{Determinantal processes and completeness of random exponentials: the critical case},
+Probab. Theory Related Fields \textbf{163} (2015), 643--665.
+
+\bibitem{GoetzeTikhomirov} F. G\"otze and A. Tikhomirov, \emph{The rate of convergence for spectra of GUE and LUE matrix
+ensembles}, Cent. Eur. J. Math. \textbf{3} (2005), 666--704.
+
+\bibitem{Haferkamp22} J. Haferkamp, P. Faist, N. B. T. Kothakonda, J. Eisert, N. Yunger Halpern,
+Linear growth of quantum circuit complexity, Nature Physics 18 (2022) 528.
+
+\bibitem{HLP} G. H. Hardy, J. E. Littlewood, G. P\'olya, Inequalities, Cambridge University Press,
+1952, section 7.7.
+
+\bibitem{LedouxRider} M. Ledoux and B. Rider, \emph{Small deviations for beta ensembles}, Electron. J. Probab. \textbf{15}
+(2010), 1319--1343.
+
+\bibitem{LPC26} W. Lee, S. Pilatowsky-Cameo, S. Choi, Sustained growth of quantum circuit complexity
+in many-body Hamiltonian dynamics, arXiv:2609.26885.
+
+\bibitem{Meckes} E. Meckes, The random matrix theory of the classical compact groups, Cambridge
+University Press, 2019.
+
+\bibitem{Nielsen06} M. A. Nielsen, A geometric approach to quantum circuit lower bounds, Quantum
+Inf. Comput. 6 (2006) 213; arXiv:quant-ph/0502070.
+
+\bibitem{RiosTrancanelli} M. Rios Ribeiro and D. Trancanelli, \emph{Nielsen complexity with multiple cost
+factors}, Phys. Rev. D 114 (2026) 085018, doi:10.1103/bf4j-b7sm; arXiv:2606.02817.
+
+\bibitem{Susskind16} L. Susskind, Computational complexity and black hole horizons, Fortsch. Phys.
+64 (2016) 24; arXiv:1402.5674.
+
+\bibitem{Thangavelu} S. Thangavelu, \emph{Lectures on Hermite and Laguerre expansions}, Mathematical
+Notes 42, Princeton University Press, 1993.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math research brain: the method, with a worked example},
+2026, \url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent
+mathematical research}, October 2026, \url{https://doi.org/10.5281/zenodo.24156239}.
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public}.
+
+\bibitem{VMS04} J. J. Vartiainen, M. Möttönen, M. M. Salomaa, Efficient decomposition of quantum gates, Phys.
+Rev. Lett. 92 (2004) 177902.
+
+\bibitem{JDP83} K. Joag-Dev, F. Proschan, Negative association of random variables with applications,
+Ann. Statist. 11 (1983) 286--295.
+
+\end{thebibliography}
+\clearpage
+\section*{Table of notation}
+
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{0.23\linewidth}p{0.44\linewidth}p{0.27\linewidth}@{}}
+\toprule
+Symbol & Meaning & Section\\
+\midrule
+\endhead
+$n$, $N=2^n$, $\su$, $\ip AB$ & number of qubits, dimension, traceless Hermitian matrices, inner product & \mbox{\Cref{sec:setting}, p.~\pageref{a:dim}}\\
+$L$, $P$, $Q$ & easy directions, projections onto them and off them & \mbox{\Cref{sec:setting}, p.~\pageref{a:easy}}\\
+$\mu$, $G$ & penalty, and the metric operator $G=P+(1+\mu)Q$ & \mbox{\Cref{sec:setting}, p.~\pageref{a:pen}}\\
+$SU(N)$ & unitaries of determinant one & \mbox{\Cref{sec:setting}, p.~\pageref{a:sun}}\\
+$H$, $\gamma$ & the Hamiltonian, and the path $e^{-iHt}$ & \mbox{\Cref{sec:setting}, p.~\pageref{a:path}}\\
+$\ad$ & the commutator with $H$ & \mbox{\Cref{sec:setting}, p.~\pageref{a:ad}}\\
+$E_m$, $\Lambda$ & eigenvalues of $H$, width of the spectrum & \mbox{\Cref{sec:setting}, p.~\pageref{a:eig}}\\
+$\Phi$, $K$, $U_\varepsilon$ & variation, perturbation of the Hamiltonian, varied path & \mbox{\Cref{sec:setting}, p.~\pageref{a:var}}\\
+$I_\mu$ & second variation & \mbox{\Cref{sec:setting}, p.~\pageref{eq:I}}\\
+$w$ & largest Pauli weight of the easy strings & \mbox{\Cref{sec:intro}, p.~\pageref{a:w}}\\
+$\Ts(\mu)$ & first conjugate time & \mbox{\Cref{sec:setting}, p.~\pageref{def:ts}}\\
+$\omega$ & eigenvalue of $\ad$ labelling its eigenspaces & \mbox{\Cref{sec:second}, p.~\pageref{a:omega}}\\
+$\hat K$, $\xi$ & Fourier transform of $K$, Fourier variable & \mbox{\Cref{sec:second}, p.~\pageref{a:fourier}}\\
+$L_{\mathbb C}$, $q_T$, $\mathcal A$ & complexification of $L$, the quadratic form of the criterion, its double integral & \mbox{\Cref{sec:criterion}, p.~\pageref{a:LC}}\\
+$k$, $\tau$ & kernel of the form, time difference & \mbox{\Cref{sec:criterion}, p.~\pageref{a:kernel}}\\
+$C(\tau)$ & correlation functions of easy operators & \mbox{\Cref{sec:criterion}, p.~\pageref{a:corr}}\\
+$C_\infty$, $\nu$ & comparison family and its spectral measure & \mbox{\Cref{sec:criterion}, p.~\pageref{a:family}}\\
+$\lambda_0$, $\lambda$, $u_a$ & unimodal decomposition of $\nu$ & \mbox{\Cref{sec:criterion}, p.~\pageref{a:unim}}\\
+$\beta(T)$, $\varepsilon(T)$ & quantities of the criterion & \mbox{\Cref{sec:criterion}, p.~\pageref{thm:criterion}}\\
+$M(\xi)$ & symbol of the comparison form & \mbox{\Cref{sec:criterion}, p.~\pageref{a:symbolM}}\\
+$\mathcal Z$ & conserved easy operators & \mbox{\Cref{sec:criterion}, p.~\pageref{a:Z}}\\
+$L_0$ & complement of the conserved easy operators in $L_{\mathbb C}$ & \mbox{\Cref{sec:criterion}, p.~\pageref{a:L0}}\\
+$\kappa$ & the integral of $\norm{C_\infty}$ & \mbox{\Cref{sec:criterion}, p.~\pageref{a:kappa}}\\
+$J[u]$ & the operator used to bound the cross term & \mbox{\Cref{sec:criterion}, p.~\pageref{a:J}}\\
+$V$, $E_k$ & Haar unitary of eigenvectors, the eigenvalues & \mbox{\Cref{sec:haar}, p.~\pageref{a:V}}\\
+$\rho$, $\eta$, $R$ & limit density of states, distance to it, bound on its support & \mbox{\Cref{sec:haar}, p.~\pageref{a:rho}}\\
+$d$, $O_1,\dots,O_d$ & number of orthonormal easy operators besides $H$, and the operators & \mbox{\Cref{sec:haar}, p.~\pageref{a:Oj}}\\
+$c(\tau)$ & the spectral form factor & \mbox{\Cref{sec:haar}, p.~\pageref{eq:sff}}\\
+$d_\mu$ & distance of the metric with penalty $\mu$ & \mbox{\Cref{sec:global}, p.~\pageref{a:dmu}}\\
+$t$ & rescaled time $T/(1+\mu)$ & \mbox{\Cref{sec:exact}, p.~\pageref{a:t}}\\
+$E_{\mu,T}$ & operator on $L^2([0,T];L_{\mathbb C})$ whose norm decides the criterion & \mbox{\Cref{sec:exact}, p.~\pageref{a:E}}\\
+$E_\infty$ & the operator $E_{\mu,T}$ built from the comparison family $C_\infty$ & \mbox{\Cref{sec:exact}, p.~\pageref{a:Einf}}\\
+$M_n$, $R$, $B$ & cut-offs in the exact constant & \mbox{\Cref{sec:exact}, p.~\pageref{a:Mn}}\\
+$C_0$ & easy correlations on the complement of the line of $H$ (also a constant in the theorems of Section 7) & \mbox{\Cref{sec:exact}, p.~\pageref{a:C0}}\\
+$\Lambda_0$ & bound on the width of the spectrum & \mbox{\Cref{sec:exact}, p.~\pageref{a:Lam0}}\\
+$K_L$, $K_Q$ & easy and hard parts of $K$ & \mbox{\Cref{sec:square}, p.~\pageref{a:KL}}\\
+$\psi_m$, $\omega_{mn}$, $h$, $\lambda_m$ & eigenvectors of $H$, differences of its eigenvalues, the normalised $H$, diagonal entries of $h$ & \mbox{\Cref{sec:square}, p.~\pageref{a:psi}}\\
+$d$, $O_j$ & dimension of $L_{\mathbb C}$ in this section (it counts $h$), Pauli strings spanning it & \mbox{\Cref{sec:square}, p.~\pageref{a:dsq}}\\
+$a_{mn}$ & vector of matrix elements of the easy operators between two eigenvectors & \mbox{\Cref{sec:square}, p.~\pageref{a:amn}}\\
+$k_T$ & kernel of the weight $\sigma_x$ & \mbox{\Cref{sec:square}, p.~\pageref{a:kT}}\\
+$\Phi_{mn}$ & matrix element of $\Phi$ in the eigenbasis of $H$ & \mbox{\Cref{sec:square}, p.~\pageref{a:Phimn}}\\
+$\rho_k$ & correlation functions of the eigenvalues & \mbox{\Cref{sec:square}, p.~\pageref{a:rhok}}\\
+$\mu_W$ & expected number of close pairs in a window & \mbox{\Cref{sec:square}, p.~\pageref{a:muW}}\\
+$\omega_s$, $a_s$ & difference of two eigenvalues, and its vector of matrix elements & \mbox{\Cref{sec:square}, p.~\pageref{a:ws}}\\
+$c_\infty$ & the squared transform of the density of states & \mbox{\Cref{sec:proofs}, p.~\pageref{a:cinf}}\\
+$B_{jk}$ & correlation functions of the basis operators $O_j$ & \mbox{\Cref{sec:proofs}, p.~\pageref{a:Bjk}}\\
+\bottomrule
+\end{longtable}
+
+\end{document}

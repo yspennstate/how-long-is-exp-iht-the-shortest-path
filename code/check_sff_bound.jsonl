@@ -1,0 +1,4 @@
+{"N": 50, "sup_mean_over_N_a32": 0.5979, "sup_var_over_aloga": 0.9181, "sup_total": 0.3328}
+{"N": 100, "sup_mean_over_N_a32": 0.6004, "sup_var_over_aloga": 0.9181, "sup_total": 0.3327}
+{"N": 200, "sup_mean_over_N_a32": 0.5988, "sup_var_over_aloga": 0.9181, "sup_total": 0.3326}
+{"N": 400, "sup_mean_over_N_a32": 0.5767, "sup_var_over_aloga": 0.9181, "sup_total": 0.3326}

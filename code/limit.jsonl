@@ -1,0 +1,10 @@
+{"check": "single line w=2", "mu": 1.0, "T": 3.1416007281305096, "expected": 3.141592653589793}
+{"check": "single line w=2", "mu": 6.0, "T": 3.1416333344728296, "expected": 3.141592653589793}
+{"mu": 1.0, "n": 300, "T": null, "end": 3.141592653589793, "T_over_1pmu": null}
+{"mu": 1.0, "n": 600, "T": null, "end": 3.141592653589793, "T_over_1pmu": null}
+{"mu": 4.0, "n": 300, "T": null, "end": 7.853981633974483, "T_over_1pmu": null}
+{"mu": 4.0, "n": 600, "T": null, "end": 7.853981633974483, "T_over_1pmu": null}
+{"mu": 16.0, "n": 300, "T": null, "end": 26.703537555513243, "T_over_1pmu": null}
+{"mu": 16.0, "n": 600, "T": null, "end": 26.703537555513243, "T_over_1pmu": null}
+{"mu": 64.0, "n": 300, "T": null, "end": 102.10176124166827, "T_over_1pmu": null}
+{"mu": 64.0, "n": 600, "T": null, "end": 102.10176124166827, "T_over_1pmu": null}

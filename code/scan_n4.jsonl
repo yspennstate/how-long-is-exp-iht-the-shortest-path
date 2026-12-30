@@ -1,0 +1,6 @@
+{"case": "chaotic", "mu": 1.0, "T": 1.061851406452039, "earlier_zeros": []}
+{"case": "chaotic", "mu": 4.0, "T": 1.3859118083333382, "earlier_zeros": [1.3578303622119192]}
+{"case": "chaotic", "mu": 16.0, "T": 1.4674590477083194, "earlier_zeros": [1.4518649176657044]}
+{"case": "integrable", "mu": 1.0, "T": 1.214037877017566, "earlier_zeros": []}
+{"case": "integrable", "mu": 4.0, "T": 1.4771173713133279, "earlier_zeros": []}
+{"n": 3, "case": "chaotic", "mu": 1.0, "zeros": [1.1141785821319206]}

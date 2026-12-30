@@ -1,0 +1,9 @@
+{"n": 3, "seed": 1, "OMEGA": 20.0, "dim": 10, "T": 18.5, "positive": true, "lo": 18.5, "hi": 19.0, "sec": 6.7}
+{"n": 3, "seed": 2, "OMEGA": 20.0, "dim": 10, "T": 17.88, "positive": true, "lo": 17.88, "hi": 18.25, "sec": 5.0}
+{"n": 4, "seed": 1, "OMEGA": 9.0, "dim": 13, "T": 54.38, "positive": false, "lo": 52.75, "hi": 54.38, "sec": 26.8}
+{"n": 4, "seed": 2, "OMEGA": 9.0, "dim": 13, "T": 47.88, "positive": false, "lo": 46.25, "hi": 47.88, "sec": 21.1}
+{"n": 4, "seed": 3, "OMEGA": 9.0, "dim": 13, "T": 51.25, "positive": false, "lo": 50.0, "hi": 51.25, "sec": 42.1}
+{"n": 5, "seed": 1, "OMEGA": 4.0, "dim": 16, "T": 80.0, "positive": true, "lo": 80.0, "hi": 80.0, "sec": 5.2}
+{"n": 5, "seed": 1, "OMEGA": 4.0, "dim": 16, "T": 140.0, "positive": true, "lo": 140.0, "hi": 140.0, "sec": 22.0}
+{"n": 5, "seed": 1, "OMEGA": 4.0, "dim": 16, "T": 165.0, "positive": false, "lo": 165.0, "hi": 165.0, "sec": 27.9}
+{"n": 5, "seed": 1, "OMEGA": 4.0, "dim": 16, "T": 200.0, "positive": false, "lo": 200.0, "hi": 200.0, "sec": 56.1}

@@ -1,0 +1,7 @@
+{"seed": 1, "ens": "GUE", "Lambda": 2.065, "mu1": 0.825, "mu2": 0.726, "mu4": 0.595}
+{"seed": 1, "ens": "independent", "Lambda": 1.585, "mu1": 0.882, "mu2": 0.738, "mu4": 0.588}
+{"seed": 2, "ens": "GUE", "Lambda": 2.107, "mu1": 0.803, "mu2": 0.701, "mu4": 0.564}
+{"seed": 2, "ens": "independent", "Lambda": 1.922, "mu1": 0.839, "mu2": 0.704, "mu4": 0.56}
+{"seed": 3, "ens": "GUE", "Lambda": 2.614, "mu1": 0.936, "mu2": 0.877, "mu4": 0.688}
+{"seed": 3, "ens": "independent", "Lambda": 1.31, "mu1": 0.813, "mu2": 0.693, "mu4": 0.536}
+{"seed": 4, "ens": "GUE", "Lambda": 2.226, "mu1": 0.82, "mu2": 0.709, "mu4": 0.566}
